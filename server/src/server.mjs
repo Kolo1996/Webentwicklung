@@ -4,8 +4,8 @@ import { MongoClient } from 'mongodb';
 
 const server = express();
 const PORT = process.argv[2];
-const MongoClient = require('mongodb').MongoClient;
-const mdbURL = "mongodb://localhost:27017/mdb"
+//const MongoClient = require('mongodb').MongoClient;
+//const mdbURL = "mongodb://localhost:27017/mdb"
 
 server.use(express.static(path.join('webapp', 'dist')));
 
@@ -21,7 +21,7 @@ server.use(function (request, response) {
     response.status(404);
     response.type('text').send('404 - Not found');
 });
-
+/*
 MongoClient.connect(mdbURL, function (err, client)
 {
     if(err) throw err;
@@ -43,7 +43,7 @@ MongoClient.connect(mdbURL, function (err, client)
         console.log('Eingefügt: ' + response.insertedCount);
         db.close();
     })
-});
+});*/
   
 server.listen(PORT);
-console.log('Listening on Port' + PORT);
+console.log('Listening on Port ' + PORT);
