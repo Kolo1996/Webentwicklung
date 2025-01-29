@@ -9,12 +9,12 @@ const server = express();
 const PORT = process.argv[2];
 const dbPath = './server/src/database.sqlite';
 
-if(!fs.existsSync(dbPath)) {
+/*if(!fs.existsSync(dbPath)) {
   console.log('Datenbank nicht gefunden erstelle neue SQLite-Datei');
   initDatabase();
 } else {
   console.log('Datenbank vorhanden');
-}
+}*/
 
 server.use(express.static(path.join('webapp', 'dist')));
 
@@ -44,7 +44,7 @@ server.listen(PORT);
 console.log('Listening on Port ' + PORT);
 
 // Funktion zur Datenbank-Initialisierung, falls im build process Tabellen nicht erstellt wurden
-function initDatabase() {
+/*function initDatabase() {
   const tempDb = new sqlite3.Database(dbPath, (err) => {
     if (err) {
       console.error('Fehler beim Erstellen der Datenbank:', err.message);
@@ -76,4 +76,4 @@ function initDatabase() {
   });
 
   tempDb.close();
-}
+}*/
