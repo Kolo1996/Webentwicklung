@@ -1,11 +1,18 @@
 import express from 'express';
 import path from 'path';
-// import { MongoClient } from 'mongodb';
+import sqlite3 from 'sqlite3';
+import fs from 'fs';
 
 const server = express();
 const PORT = process.argv[2];
-// const MongoClient = require('mongodb').MongoClient;
-// const mdbURL = "mongodb://localhost:27017/mdb"
+const dbPath = './webapp/database.sqlite';
+
+if(!fs.existsSync(dbPath)) {
+  console.log('Datenbank nicht gefunden erstelle neue SQLite-Datei');
+  initDatabase();
+} else {
+  console.log('Datenbank vorhanden');
+}
 
 server.use(express.static(path.join('webapp', 'dist')));
 
@@ -21,29 +28,42 @@ server.use(function (request, response) {
   response.status(404);
   response.type('text').send('404 - Not found');
 });
-/*
-MongoClient.connect(mdbURL, function (err, client)
-{
-    if(err) throw err;
-    var dbo;
 
-    var nameObj = [
-        { name: 'John', geschlecht: 'm'},
-        { name: 'Jonas', geschlecht: 'm'},
-        { name: 'Jo', geschlecht: 'm'},
-        { name: 'Johanna', geschlecht: 'w'},
-        { name: 'Joe', geschlecht: 'm'},
-        { name: 'Joever', geschlecht: 'm'},
-      ];
-
-    dbo = client.db('mdb');
-    dbo.collection("names").insertMany(nameObj, function(err, response)
-    {
-        if(err) throw err;
-        console.log('Eingefügt: ' + response.insertedCount);
-        db.close();
-    })
-}); */
 
 server.listen(PORT);
 console.log('Listening on Port ' + PORT);
+
+// Funktion zur Datenbank-Initialisierung
+function initDatabase() {
+  const tempDb = new sqlite3.Database(dbPath, (err) => {
+    if (err) {
+      console.error('Fehler beim Erstellen der Datenbank:', err.message);
+    } else {
+      console.log('Neue SQLite-Datenbank erstellt.');
+    }
+  });
+
+  // Tabelle erstellen, falls nicht vorhanden
+  tempDb.serialize(() => {
+    
+    //erstelle erste Tabelle
+    tempDb.run(
+      `CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT UNIQUE NOT NULL
+      )`,
+      (err) => {
+        if (err) {
+          console.error('Fehler beim Erstellen der Tabelle:', err.message);
+        } else {
+          console.log('Tabelle "users" erfolgreich erstellt.');
+        }
+      }
+    );
+
+    //erstelle zweite Tabelle
+  });
+
+  tempDb.close();
+}

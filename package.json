@@ -17,6 +17,7 @@
     "minify": "npm run minify:css && npm run minify:js",
     "minify:css": "lessc --clean-css webapp/dist/style.css webapp/dist/style.css",
     "minify:js": "terser webapp/dist/bundle.js --compress --mangle --comments=false -o webapp/dist/bundle.js",
+    "sqlite:init": "node server/src/initDatabase.js",
     "lint": "npm run lint:src && npm run lint:server",
     "lint:src": "semistandard webapp/src/js/*.js | snazzy",
     "lint:server": "semistandard server/src/server.mjs | snazzy",
@@ -45,6 +46,7 @@
   },
   "dependencies": {
     "express": "^4.18.2",
-    "leaflet":"^1.9.4"
+    "leaflet":"^1.9.4",
+    "sqlite3":"^3.37.2"
   }
 }
