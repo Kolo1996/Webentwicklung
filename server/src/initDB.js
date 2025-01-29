@@ -1,7 +1,7 @@
 import sqlite3 from 'sqlite3';
 
 // Datenbankpfad setzen
-const dbPath = './webapp/database.sqlite';
+const dbPath = './server/src/database.sqlite';
 
 // Datenbank erstellen/öffnen
 const db = new sqlite3.Database(dbPath, (err) => {
