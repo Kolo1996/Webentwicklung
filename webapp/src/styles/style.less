@@ -1,52 +1,99 @@
-@import url('https://unpkg.com/leaflet@1.7.1/dist/leaflet.css');
+@import (inline) '../../../node_modules/leaflet/dist/leaflet.css';
+
 
 body {
     background-size: auto;
     background-attachment: fixed;
     font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-    font-size: 20px;
-    line-height: 1.5;
-    margin: 0 auto;
-    min-width: 700px;
-    max-width: 1400px;
+    font-size: 2em;
+    height: 100%;
+    margin: 0;
+    padding: 0;
     text-align: center;
     color:gray;
 }
 
-button {
-    background-color: rgba(147, 241, 147, 0.5);
-    border-radius: 8px;
-    color: red;
-    padding: 15px 32px;
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 16px;
-  }
-/* NAVIGATION */
+header {
+    height: 10%; /* Höhe der Navbar */
+}
 
+/* NAVIGATION */
 nav {
-    margin: 0 auto;
-    background-color:transparent;
+    height: 100%; /* Höhe des Navbars */
+    display: flex;
+    align-items: center; /* Zentriert die Navigationselemente vertikal */
 }
 
 nav div {
-    display: flex ;
+    display: flex;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
 }
 
 nav div a {
     text-decoration: none;
-    letter-spacing: 0.5em;
-    text-align: center;
-    flex: 1;
-    font-size: 2em;
-    margin: 0 auto;
-    border: 0.2em solid transparent;
-    border-top: none;
+    font-size: 1.5em;
     color: black;
-    background-color:transparent;
+    padding: 0.05em; /* Abstand um die Navigationselemente */
+    height: 100%; /* Höhe der Navigationselemente */
+    display: flex;
+    flex: 1;
+    align-items: center; /* Zentriert den Text vertikal */
+    width: 100%;
+    justify-content: center;
 }
 
 nav div a:hover {
     background-color: rgba(147, 241, 147, 0.5);
+    cursor: pointer; 
+}
+
+button {
+    background-color: red;
+    text-decoration: none;
+    text-align: center;
+    font-size: 1.5em;
+    color: white;
+    padding: 0.05em; /* Abstand um die Navigationselemente */
+}
+
+#content {
+    height: 90%; /* Restliche Höhe für den Inhalt */
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+}
+
+
+.popup-form {
+    font-size: 1em; /* Einheitliche Schriftgröße */
+    line-height: 1.5; /* Zeilenhöhe für bessere Lesbarkeit */
+    width: auto;
+}
+
+.popup-form label {
+    display: block; /* Block-Layout für Labels */
+    width: 100%;
+}
+
+.popup-form input,
+.popup-form select {
+    width: 100%; /* Volle Breite für Eingabefelder und Dropdowns */
+    box-sizing: border-box; /* Box-Modell anpassen */
+}
+
+.popup-form button {
+    display: block; /* Block-Layout für den Button */
+    height: 2em;
+    background-color: #007bff; /* Hintergrundfarbe des Buttons */
+    color: white; /* Textfarbe des Buttons */
+    border: none; /* Kein Rahmen */
+    cursor: pointer; /* Zeiger ändern bei Hover */
+}
+
+.popup-form button:hover {
+    background-color: #0056b3
 }

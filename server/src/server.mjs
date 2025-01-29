@@ -1,11 +1,15 @@
 import express from 'express';
 import path from 'path';
-// import { MongoClient } from 'mongodb';
+
+//DEBUG
+import { fileURLToPath } from 'url'; 
+import { dirname } from 'path'; 
+const __filename = fileURLToPath(import.meta.url); 
+const __dirname = dirname(__filename);
+
 
 const server = express();
 const PORT = process.argv[2];
-// const MongoClient = require('mongodb').MongoClient;
-// const mdbURL = "mongodb://localhost:27017/mdb"
 
 server.use(express.static(path.join('webapp', 'dist')));
 
@@ -17,33 +21,19 @@ server.get('/abc', (request, response) => {
   response.send('Bye, World!');
 });
 
+server.post('/shutdown', (request, response) => {
+  response.send('Server wird beendet!');
+  process.exit();
+});
+
+//DEBUG
+server.get('/current-path', (request, response) => { response.send(`Current directory: ${__dirname}`); });
+
 server.use(function (request, response) {
   response.status(404);
   response.type('text').send('404 - Not found');
 });
-/*
-MongoClient.connect(mdbURL, function (err, client)
-{
-    if(err) throw err;
-    var dbo;
-
-    var nameObj = [
-        { name: 'John', geschlecht: 'm'},
-        { name: 'Jonas', geschlecht: 'm'},
-        { name: 'Jo', geschlecht: 'm'},
-        { name: 'Johanna', geschlecht: 'w'},
-        { name: 'Joe', geschlecht: 'm'},
-        { name: 'Joever', geschlecht: 'm'},
-      ];
-
-    dbo = client.db('mdb');
-    dbo.collection("names").insertMany(nameObj, function(err, response)
-    {
-        if(err) throw err;
-        console.log('Eingefügt: ' + response.insertedCount);
-        db.close();
-    })
-}); */
 
 server.listen(PORT);
 console.log('Listening on Port ' + PORT);
+console.log(`Current directory: ${__dirname}`);

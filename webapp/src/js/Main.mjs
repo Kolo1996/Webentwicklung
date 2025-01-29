@@ -1,84 +1,128 @@
 var L = require('leaflet');
 
-//falls auf mehrere .mjs Dateien aufgeteilt wird, hier importieren sonst funktioniert das js script in .json nicht
+//Server beenden
+window.shutdownServer = function() 
+{
+    fetch('/shutdown', { method: 'POST' })
+        .then(response => 
+        {
+            if (response.ok) {
+                alert("Server wurde beendet.");
+                setTimeout(() => {
+                    window.close();
+                }, 100);
+            } else {
+                alert("Fehler beim Beenden des Servers.");
+            }
+        });
+}
 
+//HTML-MAP
 document.getElementById('showMap').addEventListener('click', 
     function() 
     { 
+        console.log(window.location.pathname);
         document.getElementById('content').innerHTML = 
-        '<div id="map" style="height: 400px;"></div>'; 
+        '<div id="map"></div>'; 
         
         var map = L.map('map').setView([51.505, -0.09], 13); 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
 
-        var LeafIcon = L.Icon.extend({
-            options: {
-                shadowUrl: 'https://leafletjs.com/examples/custom-icons/leaf-shadow.png',
-                iconSize:     [38, 95], // size of the icon
-                shadowSize:   [50, 64], // size of the shadow
-                iconAnchor:   [22, 94], // point of the icon which will correspond to marker's location
-                shadowAnchor: [4, 62],  // the same for the shadow
-                popupAnchor:  [-3, -76] // point from which the popup should open relative to the iconAnchor
+        //Marker importieren
+        var customIcon = L.Icon.extend({
+            options:
+            {
+                shadowUrl: 'http://localhost:8080/assets/marker-shadow.png',
+                iconSize:     [25, 41], 
+                shadowSize:   [41, 41], 
+                iconAnchor:   [12, 41],
+                shadowAnchor: [12, 41],
+                popupAnchor:  [1, -34]
             }
-        });
-    
-        var greenIcon = new LeafIcon({iconUrl: 'https://leafletjs.com/examples/custom-icons/leaf-green.png'}),
-            redIcon = new LeafIcon({iconUrl: 'https://leafletjs.com/examples/custom-icons/leaf-red.png'}),
-            orangeIcon = new LeafIcon({iconUrl: 'https://leafletjs.com/examples/custom-icons/leaf-orange.png'});
+        })
+        var newIcon = new customIcon({iconUrl: 'http://localhost:8080/assets/marker-icon.png'});
 
-        L.icon = function (options) {
-                return new L.Icon(options);
-        };
-
-        L.marker([51.5, -0.09], {icon: greenIcon}).addTo(map).bindPopup("I am a green leaf.");
-        L.marker([51.495, -0.083], {icon: redIcon}).addTo(map).bindPopup("I am a red leaf.");
-        L.marker([51.49, -0.1], {icon: redIcon}).addTo(map).bindPopup("I am an red leaf.");
-
-        /*
-        // Funktion zum Hinzufügen eines Markers mit Notizen 
-        function onMapClick(e) 
-        {
-            var note = prompt("Gib eine Notiz für diesen Marker ein:"); 
-            if (note !== null && note.trim() !== "") 
-            { 
-                var marker = L.marker(e.latlng, {icon: greenIcon}).addTo(map);
-                marker.bindPopup(note).openPopup();
-            }
-        }*/
-       // Funktion zum Hinzufügen eines Markers mit Formular 
+       //Marker erstellen
        function onMapClick(e) 
        { 
             var formHtml = 
             `    
             <div class="popup-form"> 
-                <label>Name: <input type="text" id="name" /></label><br>
-                <label>Zugang: 
+                <label>Name: 
+                    <input type="text" id="name" required/>
+                </label><br>
+                <label>Zugang:
                     <select id="access"> 
                         <option value="Oeffentlich">Öffentlich</option> 
                         <option value="Privat">Privat</option>
                     </select> 
                 </label><br>
-                <button onclick="saveMarker(${e.latlng.lat}, ${e.latlng.lng})">Speichern</button> 
+                <label>Art:
+                    <select id="type"> 
+                        <option value="Outdoor">Outdoor</option> 
+                        <option value="Indoor">Indoor</option>
+                    </select> 
+                </label><br>
+                <label>Anzahl Spielfelder:
+                    <input type="number" id="fields" min="1" max="1000" required/>
+                </label><br>
+                <label>Notiz (optional):
+                    <input type="text" id="note"/><label><br>
+                </label><br>
+                <button onclick="saveMarker(${e.latlng.lat}, ${e.latlng.lng})">Marker speichern</button> 
             </div> 
             `; 
-            var popup = L.popup().setLatLng(e.latlng).setContent(formHtml).openOn(map); 
+            L.popup().setLatLng(e.latlng).setContent(formHtml).openOn(map); 
         }
-        // Funktion zum Speichern des Markers 
+        //Marker speichern
         window.saveMarker = function(lat, lng) 
         { 
             var name = document.getElementById('name').value; 
             var access = document.getElementById('access').value; 
+            var type = document.getElementById('type').value;
+            var fields = document.getElementById('fields').value;
+            var note = document.getElementById('note').value;
+            var fixedLat = lat.toFixed(2);
+            var fixedLng = lng.toFixed(2);
             var content = 
             `
-            <b>Name:</b> ${name}<br>
-            <b>Zugang:</b> ${access}
+            <b>Name:</b> <br>${name}<br>
+            <b>Zugang:</b> <br>${access}<br>
+            <b>Art:</b> <br>${type}<br>
+            <b>Geokoordinaten:</b> <br>${fixedLat}, ${fixedLng}<br>
+            <b>Anzahl Spielfelder:</b> <br>${fields}<br>
+            <b>Notiz:</b> <br>${note}
             `; 
-            var marker = L.marker([lat, lng]).addTo(map); 
+
+            if (!name) 
+            {
+                alert("Bitte geben Sie einen Namen ein.");
+                return;
+            }
+            if (fields < 1 || fields > 100) 
+            {
+                alert("Die Anzahl der Spielfelder muss zwischen 1 und 100 liegen.");
+                return;
+            }
+
+            var marker = L.marker([lat, lng], {icon: newIcon}).addTo(map); 
             marker.bindPopup(content).openPopup(); 
             map.closePopup(); 
         }
 
         map.on('click', onMapClick);
+
+        //Map an Fenster anpassen
+        function resizeMap() 
+        {
+            var mapDiv = document.getElementById('map');
+            mapDiv.style.width = window.innerWidth + 'px';
+            mapDiv.style.height = (window.innerHeight * 0.9) + 'px';
+            map.invalidateSize();
+        }
+
+        window.addEventListener('resize', resizeMap);
+        resizeMap();
     });
 
 
