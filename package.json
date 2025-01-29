@@ -13,7 +13,7 @@
     "html": "cp webapp/src/*.html webapp/dist/",
     "css": "lessc webapp/src/styles/style.less webapp/dist/style.css",
     "js": "esbuild webapp/src/js/Main.mjs --log-level=warning --bundle --outfile=webapp/dist/bundle.js",
-    "createDB" : "touch server/src/database.sqlite",
+    "createDB": "touch server/src/database.sqlite",
     "makedir": "cd webapp && mkdir dist",
     "minify": "npm run minify:css && npm run minify:js",
     "minify:css": "lessc --clean-css webapp/dist/style.css webapp/dist/style.css",
@@ -35,6 +35,7 @@
   "devDependencies": {
     "esbuild": "^0.19.8",
     "eslint": "^8.54.0",
+    "leaflet": "^1.9.4",
     "less": "^4.2.0",
     "less-plugin-clean-css": "^1.5.1",
     "lesshint": "^6.3.7",
@@ -42,12 +43,11 @@
     "mongodb": "^6.3.0",
     "semistandard": "^17.0.0",
     "snazzy": "^9.0.0",
-    "terser": "^5.24.0",
-    "leaflet":"^1.9.4"
+    "terser": "^5.24.0"
   },
   "dependencies": {
-    "express": "^4.18.2",
-    "leaflet":"^1.9.4",
-    "sqlite3":"^3.37.2"
+    "express": "^4.21.2",
+    "leaflet": "^1.9.4",
+    "sqlite3": "^5.1.6"
   }
 }
