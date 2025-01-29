@@ -74,6 +74,9 @@ document.getElementById('showMap').addEventListener('click',
             `; 
             L.popup().setLatLng(e.latlng).setContent(formHtml).openOn(map); 
         }
+
+        map.on('click', onMapClick);
+
         //Marker speichern
         window.saveMarker = function(lat, lng) 
         { 
@@ -91,7 +94,8 @@ document.getElementById('showMap').addEventListener('click',
             <b>Art:</b> <br>${type}<br>
             <b>Geokoordinaten:</b> <br>${fixedLat}, ${fixedLng}<br>
             <b>Anzahl Spielfelder:</b> <br>${fields}<br>
-            <b>Notiz:</b> <br>${note}
+            <b>Notiz:</b> <br>${note}<br>
+            <button onclick="deleteMarker(${lat}, ${lng})">Marker löschen</button>
             `; 
 
             if (!name) 
@@ -107,10 +111,19 @@ document.getElementById('showMap').addEventListener('click',
 
             var marker = L.marker([lat, lng], {icon: newIcon}).addTo(map); 
             marker.bindPopup(content).openPopup(); 
+            marker.on('popupopen', function() {
+                document.querySelector('button[onclick^="deleteMarker"]').onclick = function() {
+                    deleteMarker(marker);
+                };
+            });
             map.closePopup(); 
         }
 
-        map.on('click', onMapClick);
+        //Marker löschen
+        window.deleteMarker = function(marker) 
+        {
+            map.removeLayer(marker);
+        }
 
         //Map an Fenster anpassen
         function resizeMap() 
