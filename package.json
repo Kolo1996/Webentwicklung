@@ -9,14 +9,17 @@
   "scripts": {
     "start": "node server/src/server.mjs 8080",
     "debug": "npm run makedir && npm run html && npm run css && npm run js && npm run assets",
-    "build": "npm run debug && npm run minify",
+    "build": "npm run debug && npm run minify && npm run sqlite:init",
     "html": "cp webapp/src/*.html webapp/dist/",
     "css": "lessc webapp/src/styles/style.less webapp/dist/style.css",
     "js": "esbuild webapp/src/js/Main.mjs --log-level=warning --bundle --outfile=webapp/dist/bundle.js",
+    "createDB" : "touch server/src/database.sqlite",
     "makedir": "cd webapp && mkdir dist && cd dist && mkdir assets",
     "minify": "npm run minify:css && npm run minify:js",
     "minify:css": "lessc --clean-css webapp/dist/style.css webapp/dist/style.css",
     "minify:js": "terser webapp/dist/bundle.js --compress --mangle --comments=false -o webapp/dist/bundle.js",
+    "sqlite:init": "node server/src/initDB.js",
+    "sqlite:init": "node server/src/initDB.js",
     "lint": "npm run lint:src && npm run lint:server",
     "lint:src": "semistandard webapp/src/js/*.js | snazzy",
     "lint:server": "semistandard server/src/server.mjs | snazzy",
@@ -48,6 +51,7 @@
   },
   "dependencies": {
     "express": "^4.21.2",
-    "leaflet":"^1.9.4"
+    "leaflet":"^1.9.4",
+    "sqlite3":"^3.37.2"
   }
 }
