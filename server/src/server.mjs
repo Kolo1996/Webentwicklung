@@ -1,22 +1,32 @@
 import express from 'express';
 import path from 'path';
-import sqlite3 from 'sqlite3';
 import fs from 'fs';
 import { dbPromise } from './db.js';
 import { initDatabase } from './initDB.js'
+import placeRoute from './routes/placeRoute.js';
+import matchRoute from './routes/matchRoute.js';
+import participantRoutes from './routes/participantRoute.js';
+import scoreRoute from './routes/scoreRoute.js';
 
 const server = express();
 const PORT = process.argv[2];
 const dbPath = './server/src/database.sqlite';
 
-/*if(!fs.existsSync(dbPath)) {
+//Check ob Datenbank existiert, sonst erstelle Datenbank
+if(!fs.existsSync(dbPath)) {
   console.log('Datenbank nicht gefunden erstelle neue SQLite-Datei');
   initDatabase();
 } else {
   console.log('Datenbank vorhanden');
-}*/
+}
 
 server.use(express.static(path.join('webapp', 'dist')));
+
+//API-Routen
+server.use('/api', matchRoute);
+server.use('/api', participantRoute);
+server.use('/api', placeRoute);
+server.use('/api', scoreRoute);
 
 server.get('/123', (request, response) => {
   response.send('Hello, World!');
@@ -34,6 +44,8 @@ server.use(function (request, response) {
 
 server.listen(PORT);
 console.log('Listening on Port ' + PORT);
+
+
 
 // Funktion zur Datenbank-Initialisierung, falls im build process Tabellen nicht erstellt wurden
 /*function initDatabase() {

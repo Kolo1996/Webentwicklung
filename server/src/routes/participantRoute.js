@@ -1,0 +1,12 @@
+import express from 'express';
+import {
+    addParticipant,
+    getParticipantsByMatch
+} from '../controllers/participantController.js';
+
+const router = express.Router();
+
+router.post('/participants', addParticipant); // Teilnehmer hinzufügen
+router.get('/participants/:match_id', getParticipantsByMatch); // Teilnehmer einer Partie abrufen
+
+export default router;
