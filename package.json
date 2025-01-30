@@ -19,6 +19,7 @@
     "minify:css": "lessc --clean-css webapp/dist/style.css webapp/dist/style.css",
     "minify:js": "terser webapp/dist/bundle.js --compress --mangle --comments=false -o webapp/dist/bundle.js",
     "sqlite:init": "node server/src/initDB.js",
+    "sqlite:init": "node server/src/initDB.js",
     "lint": "npm run lint:src && npm run lint:server",
     "lint:src": "semistandard webapp/src/js/*.js | snazzy",
     "lint:server": "semistandard server/src/server.mjs | snazzy",
