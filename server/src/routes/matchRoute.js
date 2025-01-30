@@ -3,7 +3,7 @@ import {
     createMatch,
     getMatches,
     deleteMatch
-} from '../controllers/matchController.js';
+} from '../controller/matchController.js';
 
 const router = express.Router();
 

@@ -5,7 +5,7 @@ import { dbPromise } from './db.js';
 import { initDatabase } from './initDB.js'
 import placeRoute from './routes/placeRoute.js';
 import matchRoute from './routes/matchRoute.js';
-import participantRoutes from './routes/participantRoute.js';
+import participantRoute from './routes/participantRoute.js';
 import scoreRoute from './routes/scoreRoute.js';
 
 const server = express();
