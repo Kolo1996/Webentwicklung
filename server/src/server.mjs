@@ -36,6 +36,11 @@ server.get('/abc', (request, response) => {
   response.send('Bye, World!');
 });
 
+server.post('/shutdown', (request, response) => {
+  response.send('Server wird beendet!');
+  process.exit();
+});
+
 server.use(function (request, response) {
   response.status(404);
   response.type('text').send('404 - Not found');
