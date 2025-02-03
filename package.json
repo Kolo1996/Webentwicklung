@@ -8,13 +8,13 @@
   },
   "scripts": {
     "start": "node server/src/server.mjs 8080",
-    "debug": "npm run makedir && npm run html && npm run css && npm run js",
+    "debug": "npm run makedir && npm run html && npm run css && npm run js && npm run assets",
     "build": "npm run debug && npm run minify && npm run sqlite:init",
     "html": "cp webapp/src/*.html webapp/dist/",
     "css": "lessc webapp/src/styles/style.less webapp/dist/style.css",
     "js": "esbuild webapp/src/js/Main.mjs --log-level=warning --bundle --outfile=webapp/dist/bundle.js",
     "createDB": "touch server/src/database.sqlite",
-    "makedir": "cd webapp && mkdir dist",
+    "makedir": "cd webapp && mkdir dist && cd dist && mkdir assets",
     "minify": "npm run minify:css && npm run minify:js",
     "minify:css": "lessc --clean-css webapp/dist/style.css webapp/dist/style.css",
     "minify:js": "terser webapp/dist/bundle.js --compress --mangle --comments=false -o webapp/dist/bundle.js",
@@ -28,7 +28,9 @@
     "clean": "npm run clean:modules && npm run clean:dist && npm run clean:p",
     "clean:modules": "rm -rf node_modules",
     "clean:dist": "rm -rf webapp/dist",
-    "clean:p": "rm -rf ./-p"
+    "clean:p": "rm -rf ./-p",
+
+    "assets": "cp webapp/src/assets/*.png webapp/dist/assets/" 
   },
   "author": "Jan-Henrik Pape, Felix Voigt",
   "license": "ISC",
