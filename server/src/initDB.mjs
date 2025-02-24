@@ -100,7 +100,7 @@ db.serialize(() => {
       point1 INTEGER NOT NULL, -- Punktestand Team1
       point2 INTEGER NOT NULL,  -- Punktestand Team2
       timestamp TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),  -- Wann die Punkte aktualisiert wurden
-      FOREIGN KEY (match_id) REFERENCES matches(id),
+      FOREIGN KEY (match_id) REFERENCES matches(id)
   );
       )`,
       (err) => {
