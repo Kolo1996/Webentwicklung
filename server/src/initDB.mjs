@@ -27,7 +27,9 @@ export function closeDatabase() {
 export function initDatabase(){
     // Tabellen erstellen
 db.serialize(() => {
-    // Petanque Platz -Tabelle ()
+
+
+    // Place -Tabelle ()
     db.run(
       `CREATE TABLE IF NOT EXISTS petanque_place (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -37,7 +39,7 @@ db.serialize(() => {
         fields INTEGER NOT NULL,
         lat REAL NOT NULL,
         lng REAL NOT NULL,
-        notes TEXT NOT NULL
+        notes TEXT NULL
       )`,
       (err) => {
         if (err) {
@@ -48,11 +50,12 @@ db.serialize(() => {
       }
     );
   
-    // Petanque Partie-Tabelle ()
+    // Runnin Matches - Tabelle ()
     db.run(
-      `CREATE TABLE IF NOT EXISTS petanque_games(
+      `CREATE TABLE IF NOT EXISTS petanque_games_running(
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      end_time TEXT NOT NULL,  -- Ende der Partie im Format 'YYYY-MM-DD HH:MM:SS'
+      team1 TEXT NOT NULL,
+      team2 TEXT NOT NULL,
       location_id INTEGER NULL,  -- Optionaler Pétanque-Platz
       FOREIGN KEY (location_id) REFERENCES locations(id)
   );
@@ -65,35 +68,37 @@ db.serialize(() => {
         }
       }
     );
-  
-    // Spieler-Tabelle ()
+
+    // Finished Matches - Tabelle
     db.run(
-      `CREATE TABLE IF NOT EXISTS petanque_games_participants(
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      match_id INTEGER NOT NULL,  -- Zur Referenz auf die Partie
-      name TEXT NOT NULL,  -- Name des Spielers oder Teams
-      FOREIGN KEY (match_id) REFERENCES matches(id)
+      `CREATE TABLE IF NOT EXISTS petanque_games_finished(
+      id INTEGER PRIMARY KEY,
+      team1 TEXT NOT NULL,
+      team2 TEXT NOT NULL,
+      location_id INTEGER NULL,  -- Optionaler Pétanque-Platz
+      timestamp TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),  -- Wann die Punkte aktualisiert wurden
+      FOREIGN KEY (location_id) REFERENCES locations(id)
   );
       )`,
       (err) => {
         if (err) {
-          console.error('Fehler beim Erstellen der Tabelle petanque_games_participants:', err.message);
+          console.error('Fehler beim Erstellen der Tabelle petanque_games:', err.message);
         } else {
-          console.log('Tabelle "petanque_games_participants" erfolgreich erstellt.');
+          console.log('Tabelle "petanque_games" erfolgreich erstellt.');
         }
       }
     );
+  
   
     // Score-Tablle ()
     db.run(
       `CREATE TABLE IF NOT EXISTS petanque_games_scores(
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       match_id INTEGER NOT NULL,  -- Referenz auf die Partie
-      participant_id INTEGER NOT NULL,  -- Referenz auf Spieler/Team
-      points INTEGER NOT NULL,  -- Punktestand zu einem bestimmten Zeitpunkt
+      point1 INTEGER NOT NULL, -- Punktestand Team1
+      point2 INTEGER NOT NULL  -- Punktestand Team2
       timestamp TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),  -- Wann die Punkte aktualisiert wurden
       FOREIGN KEY (match_id) REFERENCES matches(id),
-      FOREIGN KEY (participant_id) REFERENCES participants(id)
   );
       )`,
       (err) => {
@@ -108,14 +113,5 @@ db.serialize(() => {
   
   });
   
-  // Verbindung schließen
-  /*db.close((err) => {
-    if (err) {
-      console.error('Fehler beim Schließen der Datenbank:', err.message);
-    } else {
-      console.log('Verbindung zur SQLite-Datenbank geschlossen.');
-    }
-  });*/
-
 }
 

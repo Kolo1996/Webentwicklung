@@ -6,8 +6,8 @@ export const addScore = async (req, res) => {
         const { match_id, participant_id, points } = req.body;
         const db = await dbPromise;
         const result = await db.run(
-            'INSERT INTO petanque_games_scores (match_id, participant_id, points, timestamp) VALUES (?, ?, ?, datetime("now", "localtime"))',
-            [match_id, participant_id, points]
+            'INSERT INTO petanque_games_scores (match_id, point1, point2, timestamp) VALUES (?, ?, ?, datetime("now", "localtime"))',
+            [match_id, point1, point2]
         );
         res.json({ id: result.lastID, message: 'Punktestand hinzugefügt' });
     } catch (error) {
@@ -35,23 +35,11 @@ export const deleteScore = async (req, res) => {
     try {
         const { id } = req.params;
         const db = await dbPromise;
-        await db.run('DELETE FROM petanque_games_scores WHERE id = ?', [id]);
+        await db.run('DELETE FROM petanque_games_scores WHERE match_id = ?', [match_id]);
         res.json({ message: 'Punktestand gelöscht' });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 };
 
-export const getScoresByMatch = async (req, res) => {
-    try {
-        const { matchId } = req.params;
-        const db = await dbPromise;
-        const scores = await db.all(
-            'SELECT * FROM petanque_games_scores WHERE match_id = ? ORDER BY timestamp ASC',
-            [matchId]
-        );
-        res.json(scores);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-};
+

@@ -4,8 +4,8 @@ import fs from 'fs';
 import { dbPromise } from './db.mjs';
 import { initDatabase } from './initDB.mjs'
 import placeRoute from './routes/placeRoute.mjs';
-import matchRoute from './routes/matchRoute.mjs';
-import participantRoute from './routes/participantRoute.mjs';
+import runningMatchRoute from './routes/runningMatchRoute.mjs';
+import finishedMatchRoute from './routes/finishedMatchRoute.mjs';
 import scoreRoute from './routes/scoreRoute.mjs';
 
 const server = express();
@@ -23,8 +23,8 @@ server.use(express.json());
 server.use(express.static(path.join('webapp', 'dist')));
 
 //API-Routen
-server.use('/apiMatchRoute', matchRoute);
-server.use('/apiPartRoute', participantRoute);
+server.use('/apiRunningMatchRoute', runningMatchRoute);
+server.use('/apiFinishedMatchRoute', finishedMatchRoute);
 server.use('/apiPlaceRoute', placeRoute);
 server.use('/apiScoreRoute', scoreRoute);
 
