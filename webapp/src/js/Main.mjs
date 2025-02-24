@@ -67,7 +67,7 @@ document.getElementById('showMap').addEventListener('click',
                     <input type="number" id="fields" min="1" max="1000" required/>
                 </label><br>
                 <label>Notiz (optional):
-                    <input type="text" id="note" maxlength="255"/><label><br>
+                    <input type="text" id="notes" maxlength="255"/><label><br>
                 </label><br>
                 <button onclick="saveMarker(${e.latlng.lat}, ${e.latlng.lng})">Marker speichern</button> 
             </div> 
@@ -84,7 +84,7 @@ document.getElementById('showMap').addEventListener('click',
             var access = document.getElementById('access').value; 
             var type = document.getElementById('type').value;
             var fields = document.getElementById('fields').value;
-            var note = document.getElementById('note').value;
+            var notes = document.getElementById('notes').value;
 
             var markerData = {
                 name: name,
@@ -93,7 +93,7 @@ document.getElementById('showMap').addEventListener('click',
                 fields: fields,
                 lat: lat,
                 lng: lng,
-                notes: note
+                notes: notes
             };
             console.log(markerData);
             
@@ -123,7 +123,7 @@ document.getElementById('showMap').addEventListener('click',
             <b>Art:</b> <br>${type}<br>
             <b>Geokoordinaten:</b> <br>${fixedLat}, ${fixedLng}<br>
             <b>Anzahl Spielfelder:</b> <br>${fields}<br>
-            <b>Notiz:</b> <br>${note}<br>
+            <b>Notiz:</b> <br>${notes}<br>
             <button onclick="startGame(${lat}, ${lng})">Spiel starten</button>
             <button onclick="deleteMarker(${lat}, ${lng})">Marker löschen</button>
             `; 
@@ -200,7 +200,7 @@ document.getElementById('showTable').addEventListener('click',
                         <td>${marker.type}</td>
                         <td>${marker.fields}</td>
                         <td>${marker.lat}, ${marker.lng}</td>
-                        <td>${marker.note}</td>
+                        <td>${marker.notes}</td>
                     </tr>`;
                 });
                 tableHtml += '</table>';
