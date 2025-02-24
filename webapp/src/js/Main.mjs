@@ -85,6 +85,34 @@ document.getElementById('showMap').addEventListener('click',
             var type = document.getElementById('type').value;
             var fields = document.getElementById('fields').value;
             var note = document.getElementById('note').value;
+
+            var markerData = {
+                name: name,
+                access: access,
+                type: type,
+                fields: fields,
+                note: note,
+                lat: lat,
+                lng: lng
+            };
+            //in Datenbank schreiben
+            /*
+            fetch('/saveMarker', { //in server.mjs 
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(markerData)
+            })
+            .then(response => response.text())
+            .then(data => {
+                alert(data);
+            })
+            .catch(error => {
+                console.error('Fehler:', error);
+            });
+            */
+
             var fixedLat = lat.toFixed(2);
             var fixedLng = lng.toFixed(2);
             var content = 
@@ -95,6 +123,7 @@ document.getElementById('showMap').addEventListener('click',
             <b>Geokoordinaten:</b> <br>${fixedLat}, ${fixedLng}<br>
             <b>Anzahl Spielfelder:</b> <br>${fields}<br>
             <b>Notiz:</b> <br>${note}<br>
+            <button onclick="startGame(${lat}, ${lng})">Spiel starten</button>
             <button onclick="deleteMarker(${lat}, ${lng})">Marker löschen</button>
             `; 
 
@@ -138,7 +167,7 @@ document.getElementById('showMap').addEventListener('click',
         resizeMap();
     });
 
-
+/*
 document.getElementById('showTable').addEventListener('click', 
     function() { document.getElementById('content').innerHTML = 
         `
@@ -148,7 +177,39 @@ document.getElementById('showTable').addEventListener('click',
             <tr><td>Jane</td><td>30</td></tr> 
         </table>
         `; 
+    });*/
+    document.getElementById('showTable').addEventListener('click', 
+        function() {
+        fetch('/getMarkers')
+            .then(response => response.json())
+            .then(data => {
+                let tableHtml = 
+                    `<table>
+                        <tr><th>Name</th>
+                        <th>Zugang</th>
+                        <th>Art</th>
+                        <th>Anzahl Spielfelder</th>
+                        <th>Notiz</th>
+                        <th>Geokoordinaten</th></tr>`;
+                data.forEach(marker => {
+                    tableHtml += 
+                    `<tr>
+                        <td>${marker.name}</td>
+                        <td>${marker.access}</td>
+                        <td>${marker.type}</td>
+                        <td>${marker.fields}</td>
+                        <td>${marker.note}</td>
+                        <td>${marker.lat}, ${marker.lng}</td>
+                    </tr>`;
+                });
+                tableHtml += '</table>';
+                document.getElementById('content').innerHTML = tableHtml;
+            })
+            .catch(error => {
+                console.error('Fehler beim Abrufen der Marker:', error);
+            });
     });
+    
 
 document.getElementById('showGame').addEventListener('click', 
     function() { document.getElementById('content').innerHTML = 
