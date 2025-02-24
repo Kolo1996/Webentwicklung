@@ -42,4 +42,16 @@ export const deleteParticipant = async (req, res) => {
     }
 };
 
-export const getParticipantsByMatch = 1;
+export const getParticipantsByMatch = async (req, res) => {
+    try {
+        const { matchId } = req.params;
+        const db = await dbPromise;
+        const participants = await db.all(
+            'SELECT * FROM petanque_games_participants WHERE match_id = ?',
+            [matchId]
+        );
+        res.json(participants);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};

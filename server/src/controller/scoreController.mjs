@@ -42,4 +42,16 @@ export const deleteScore = async (req, res) => {
     }
 };
 
-export const getScoresByMatch = 1;
+export const getScoresByMatch = async (req, res) => {
+    try {
+        const { matchId } = req.params;
+        const db = await dbPromise;
+        const scores = await db.all(
+            'SELECT * FROM petanque_games_scores WHERE match_id = ? ORDER BY timestamp ASC',
+            [matchId]
+        );
+        res.json(scores);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
