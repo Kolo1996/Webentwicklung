@@ -1,4 +1,4 @@
-import { dbPromise } from '../db.js';
+import { dbPromise } from '../db.mjs';
 
 // Partie erfassen (neue Partie erstellen)
 export const createMatch = async (req, res) => {

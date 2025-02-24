@@ -1,4 +1,4 @@
-import { dbPromise } from '../db.js';
+import { dbPromise } from '../db.mjs';
 
 // Spieler oder Team einer Partie hinzufügen
 export const addParticipant = async (req, res) => {

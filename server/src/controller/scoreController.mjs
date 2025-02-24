@@ -1,4 +1,4 @@
-import { dbPromise } from '../db.js';
+import { dbPromise } from '../db.mjs';
 
 // Punktestand hinzufügen
 export const addScore = async (req, res) => {

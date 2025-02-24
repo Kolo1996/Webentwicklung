@@ -23,8 +23,9 @@ db.serialize(() => {
       `CREATE TABLE IF NOT EXISTS petanque_place (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
-        public INTEGER NOT NULL CHECK (public IN (0,1)), 
+        public TEXT NOT NULL, 
         outdoor INTEGER NOT NULL CHECK (outdoor IN (0,1)),
+        fields INTEGER NOT NULL,
         lat REAL NOT NULL,
         lng REAL NOT NULL,
         notes TEXT NULL

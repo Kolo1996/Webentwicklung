@@ -1,12 +1,12 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
-import { dbPromise } from './db.js';
+import { dbPromise } from './db.mjs';
 import { initDatabase } from './initDB.js'
-import placeRoute from './routes/placeRoute.js';
-import matchRoute from './routes/matchRoute.js';
-import participantRoute from './routes/participantRoute.js';
-import scoreRoute from './routes/scoreRoute.js';
+import placeRoute from './routes/placeRoute.mjs';
+import matchRoute from './routes/matchRoute.mjs';
+import participantRoute from './routes/participantRoute.mjs';
+import scoreRoute from './routes/scoreRoute.mjs';
 
 const server = express();
 const PORT = process.argv[2];
@@ -23,10 +23,10 @@ if(!fs.existsSync(dbPath)) {
 server.use(express.static(path.join('webapp', 'dist')));
 
 //API-Routen
-server.use('/api', matchRoute);
-server.use('/api', participantRoute);
-server.use('/api', placeRoute);
-server.use('/api', scoreRoute);
+server.use('/apiMatchRoute', matchRoute);
+server.use('/apiPartRoute', participantRoute);
+server.use('/apiPlaceRoute', placeRoute);
+server.use('/apiScoreRoute', scoreRoute);
 
 server.get('/123', (request, response) => {
   response.send('Hello, World!');
