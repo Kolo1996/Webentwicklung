@@ -3,11 +3,11 @@ import { dbPromise } from '../db.mjs';
 // Pétanque-Platz erstellen
 export const createPlace = async (req, res) => {
     try {
-        const { name, public: isPublic, outdoor, fields, lat, lng, notes } = req.body;
+        const { name, access, type, fields, lat, lng, notes } = req.body;
         const db = await dbPromise;
         const result = await db.run(
-            'INSERT INTO petanque_place (name, public, outdoor, fields, lat, lng, notes) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [name, isPublic, outdoor, fields, lat, lng, notes]
+            'INSERT INTO petanque_place (name, access, type, fields, lat, lng, notes) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [name, access, type, fields, lat, lng, notes]
         );
         res.json({ id: result.lastID, message: 'Platz erstellt' });
     } catch (error) {
@@ -30,11 +30,11 @@ export const getPlaces = async (req, res) => {
 export const updatePlace = async (req, res) => {
     try {
         const { id } = req.params;
-        const { name, public: isPublic, outdoor, fields, lat, lng, notes } = req.body;
+        const { name, access, type, fields, lat, lng, notes } = req.body;
         const db = await dbPromise;
         await db.run(
-            'UPDATE petanque_place SET name = ?, public = ?, outdoor = ?, fields = ?, lat = ?, lng = ?, notes = ? WHERE id = ?',
-            [name, isPublic, outdoor, lat, lng, notes, id]
+            'UPDATE petanque_place SET name = ?, access = ?, type = ?, fields = ?, lat = ?, lng = ?, notes = ? WHERE id = ?',
+            [name, access, type, fields, lat, lng, notes, id]
         );
         res.json({ message: 'Platz aktualisiert' });
     } catch (error) {

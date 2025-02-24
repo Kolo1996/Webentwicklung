@@ -2,7 +2,7 @@ import express from 'express';
 import {
     addParticipant,
     getParticipantsByMatch
-} from '../controller/participantController.js';
+} from '../controller/participantController.mjs';
 
 const router = express.Router();
 

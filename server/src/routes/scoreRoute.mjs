@@ -2,7 +2,7 @@ import express from 'express';
 import {
     addScore,
     getScoresByMatch
-} from '../controller/scoreController.js';
+} from '../controller/scoreController.mjs';
 
 const router = express.Router();
 

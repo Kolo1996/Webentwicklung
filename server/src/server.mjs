@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import { dbPromise } from './db.mjs';
-import { initDatabase } from './initDB.js'
+import { initDatabase } from './initDB.mjs'
 import placeRoute from './routes/placeRoute.mjs';
 import matchRoute from './routes/matchRoute.mjs';
 import participantRoute from './routes/participantRoute.mjs';
@@ -19,7 +19,7 @@ if(!fs.existsSync(dbPath)) {
 } else {
   console.log('Datenbank vorhanden');
 }
-
+server.use(express.json());
 server.use(express.static(path.join('webapp', 'dist')));
 
 //API-Routen
@@ -43,9 +43,15 @@ server.post('/shutdown', (request, response) => {
 
 server.use(function (request, response) {
   response.status(404);
-  response.type('text').send('404 - Not found');
+  response.type('text').send('404 - Not found ()');
 });
 
+process.on('SIGINT', () => {
+  server.close(() => {
+    console.log('Server wird heruntergefahren');
+    closeDatabase();
+  });
+});
 
 server.listen(PORT);
 console.log('Listening on Port ' + PORT);

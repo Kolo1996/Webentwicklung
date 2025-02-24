@@ -4,13 +4,13 @@ import {
     getPlaces,
     updatePlace,
     deletePlace
-} from '../controller/placeController.js';
+} from '../controller/placeController.mjs';
 
 const router = express.Router();
 
-router.post('/places', createPlace);  // Platz hinzufügen
-router.get('/places', getPlaces);     // Alle Plätze abrufen
-router.put('/places/:id', updatePlace); // Platz bearbeiten
-router.delete('/places/:id', deletePlace); // Platz löschen
+router.post('/places/post', createPlace);  // Platz hinzufügen
+router.get('/places/get', getPlaces);     // Alle Plätze abrufen
+router.put('/places/put/:id', updatePlace); // Platz bearbeiten
+router.delete('/places/delete/:id', deletePlace); // Platz löschen
 
 export default router;

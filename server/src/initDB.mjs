@@ -14,6 +14,15 @@ const db = new sqlite3.Database(dbPath, (err) => {
 
 initDatabase();
 
+export function closeDatabase() {
+  db.close((err) => {
+    if (err) {
+      console.error('Fehler beim Schließen der Datenbank:', err.message);
+    } else {
+      console.log('Verbindung zur SQLite-Datenbank geschlossen.');
+    }
+  });
+}
 
 export function initDatabase(){
     // Tabellen erstellen
@@ -23,12 +32,12 @@ db.serialize(() => {
       `CREATE TABLE IF NOT EXISTS petanque_place (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
-        public TEXT NOT NULL, 
-        outdoor INTEGER NOT NULL CHECK (outdoor IN (0,1)),
+        access TEXT NOT NULL, 
+        type TEXT NOT NULL,
         fields INTEGER NOT NULL,
         lat REAL NOT NULL,
         lng REAL NOT NULL,
-        notes TEXT NULL
+        notes TEXT NOT NULL
       )`,
       (err) => {
         if (err) {
@@ -100,13 +109,13 @@ db.serialize(() => {
   });
   
   // Verbindung schließen
-  db.close((err) => {
+  /*db.close((err) => {
     if (err) {
       console.error('Fehler beim Schließen der Datenbank:', err.message);
     } else {
       console.log('Verbindung zur SQLite-Datenbank geschlossen.');
     }
-  });
+  });*/
 
 }
 

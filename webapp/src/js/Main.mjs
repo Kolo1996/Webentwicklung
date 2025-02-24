@@ -52,13 +52,13 @@ document.getElementById('showMap').addEventListener('click',
                     <input type="text" id="name" required/>
                 </label><br>
                 <label>Zugang:
-                    <select id="access"> 
+                    <select type="text" id="access"> 
                         <option value="Oeffentlich">Öffentlich</option> 
                         <option value="Privat">Privat</option>
                     </select> 
                 </label><br>
                 <label>Art:
-                    <select id="type"> 
+                    <select type="text" id="type"> 
                         <option value="Outdoor">Outdoor</option> 
                         <option value="Indoor">Indoor</option>
                     </select> 
@@ -67,7 +67,7 @@ document.getElementById('showMap').addEventListener('click',
                     <input type="number" id="fields" min="1" max="1000" required/>
                 </label><br>
                 <label>Notiz (optional):
-                    <input type="text" id="note"/><label><br>
+                    <input type="text" id="note" maxlength="255"/><label><br>
                 </label><br>
                 <button onclick="saveMarker(${e.latlng.lat}, ${e.latlng.lng})">Marker speichern</button> 
             </div> 
@@ -91,13 +91,14 @@ document.getElementById('showMap').addEventListener('click',
                 access: access,
                 type: type,
                 fields: fields,
-                note: note,
                 lat: lat,
-                lng: lng
+                lng: lng,
+                notes: note
             };
+            console.log(markerData);
+            
             //in Datenbank schreiben
-            /*
-            fetch('/saveMarker', { //in server.mjs 
+            fetch('/apiPlaceRoute/places/post', { //in server.mjs 
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -111,7 +112,7 @@ document.getElementById('showMap').addEventListener('click',
             .catch(error => {
                 console.error('Fehler:', error);
             });
-            */
+            
 
             var fixedLat = lat.toFixed(2);
             var fixedLng = lng.toFixed(2);
@@ -180,7 +181,7 @@ document.getElementById('showTable').addEventListener('click',
     });*/
     document.getElementById('showTable').addEventListener('click', 
         function() {
-        fetch('/getMarkers')
+        fetch('/apiPlaceRoute/places/get')
             .then(response => response.json())
             .then(data => {
                 let tableHtml = 
@@ -189,8 +190,8 @@ document.getElementById('showTable').addEventListener('click',
                         <th>Zugang</th>
                         <th>Art</th>
                         <th>Anzahl Spielfelder</th>
-                        <th>Notiz</th>
-                        <th>Geokoordinaten</th></tr>`;
+                        <th>Geokoordinaten</th></tr>
+                        <th>Notiz</th>`;
                 data.forEach(marker => {
                     tableHtml += 
                     `<tr>
@@ -198,8 +199,8 @@ document.getElementById('showTable').addEventListener('click',
                         <td>${marker.access}</td>
                         <td>${marker.type}</td>
                         <td>${marker.fields}</td>
-                        <td>${marker.note}</td>
                         <td>${marker.lat}, ${marker.lng}</td>
+                        <td>${marker.note}</td>
                     </tr>`;
                 });
                 tableHtml += '</table>';
