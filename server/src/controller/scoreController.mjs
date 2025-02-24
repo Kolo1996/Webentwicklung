@@ -3,7 +3,7 @@ import { dbPromise } from '../db.mjs';
 // Punktestand hinzufügen
 export const addScore = async (req, res) => {
     try {
-        const { match_id, participant_id, points } = req.body;
+        const { match_id, point1, point2 } = req.body;
         const db = await dbPromise;
         const result = await db.run(
             'INSERT INTO petanque_games_scores (match_id, point1, point2, timestamp) VALUES (?, ?, ?, datetime("now", "localtime"))',

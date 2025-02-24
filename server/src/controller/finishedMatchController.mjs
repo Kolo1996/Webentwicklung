@@ -3,11 +3,11 @@ import { dbPromise } from '../db.mjs';
 // Partie erfassen (neue Partie erstellen)
 export const createMatch = async (req, res) => {
     try {
-        const { end_time, location_id } = req.body;
+        const { team1, team2, point1, point2, end_time, location_id } = req.body;
         const db = await dbPromise;
         const result = await db.run(
-            'INSERT INTO petanque_games (id, team1, team 2, end_time, location_id) VALUES (?, ?, ?, ?, ?)',
-            [id, team1, team2, end_time, location_id]
+            'INSERT INTO petanque_games (id, team1, team 2, point1, point2, end_time, location_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [id, team1, team2,point1, point2, end_time, location_id]
         );
         res.json({ id: result.lastID, message: 'Partie erstellt' });
     } catch (error) {

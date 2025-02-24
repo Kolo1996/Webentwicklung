@@ -50,7 +50,7 @@ db.serialize(() => {
       }
     );
   
-    // Runnin Matches - Tabelle ()
+    // Running Matches - Tabelle ()
     db.run(
       `CREATE TABLE IF NOT EXISTS petanque_games_running(
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -75,6 +75,8 @@ db.serialize(() => {
       id INTEGER PRIMARY KEY,
       team1 TEXT NOT NULL,
       team2 TEXT NOT NULL,
+      point1 INTEGER NOT NULL,
+      point2 INTEGER NOT NULL,
       location_id INTEGER NULL,  -- Optionaler Pétanque-Platz
       timestamp TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),  -- Wann die Punkte aktualisiert wurden
       FOREIGN KEY (location_id) REFERENCES locations(id)
