@@ -3,12 +3,12 @@ import {
     createMatch,
     getMatches,
     deleteMatch
-} from '../controller/matchController.mjs';
+} from '../controller/runningMatchController.mjs';
 
 const router = express.Router();
 
-router.post('/matches/post', createMatch);  // Partie starten
-router.get('/matches/get', getMatches);    // Alle Partien abrufen
-router.delete('/matches/delete/:id', deleteMatch);  // Partie löschen
+router.post('/runningMatches/post', createMatch);  // Partie starten
+router.get('/runningMatches/get', getMatches);    // Alle Partien abrufen
+router.delete('/runningMatches/delete/:id', deleteMatch);  // Partie löschen
 
 export default router;

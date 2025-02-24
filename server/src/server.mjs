@@ -19,6 +19,7 @@ if(!fs.existsSync(dbPath)) {
 } else {
   console.log('Datenbank vorhanden');
 }
+
 server.use(express.json());
 server.use(express.static(path.join('webapp', 'dist')));
 

@@ -64,7 +64,7 @@ db.serialize(() => {
         if (err) {
           console.error('Fehler beim Erstellen der Tabelle petanque_games:', err.message);
         } else {
-          console.log('Tabelle "petanque_games" erfolgreich erstellt.');
+          console.log('Tabelle "petanque_games_running" erfolgreich erstellt.');
         }
       }
     );
@@ -84,7 +84,7 @@ db.serialize(() => {
         if (err) {
           console.error('Fehler beim Erstellen der Tabelle petanque_games:', err.message);
         } else {
-          console.log('Tabelle "petanque_games" erfolgreich erstellt.');
+          console.log('Tabelle "petanque_games_finished" erfolgreich erstellt.');
         }
       }
     );
