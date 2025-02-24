@@ -98,7 +98,7 @@ db.serialize(() => {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       match_id INTEGER NOT NULL,  -- Referenz auf die Partie
       point1 INTEGER NOT NULL, -- Punktestand Team1
-      point2 INTEGER NOT NULL  -- Punktestand Team2
+      point2 INTEGER NOT NULL,  -- Punktestand Team2
       timestamp TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),  -- Wann die Punkte aktualisiert wurden
       FOREIGN KEY (match_id) REFERENCES matches(id),
   );
