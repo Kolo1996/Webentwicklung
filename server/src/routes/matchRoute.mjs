@@ -7,8 +7,8 @@ import {
 
 const router = express.Router();
 
-router.post('/matches', createMatch);  // Partie starten
-router.get('/matches', getMatches);    // Alle Partien abrufen
-router.delete('/matches/:id', deleteMatch);  // Partie löschen
+router.post('/matches/post', createMatch);  // Partie starten
+router.get('/matches/get', getMatches);    // Alle Partien abrufen
+router.delete('/matches/delete/:id', deleteMatch);  // Partie löschen
 
 export default router;

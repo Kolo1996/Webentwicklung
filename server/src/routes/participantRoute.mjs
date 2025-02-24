@@ -6,7 +6,7 @@ import {
 
 const router = express.Router();
 
-router.post('/participants', addParticipant); // Teilnehmer hinzufügen
-//router.get('/participants/:match_id', getParticipantsByMatch); // Teilnehmer einer Partie abrufen
+router.post('/participants/post', addParticipant); // Teilnehmer hinzufügen
+//router.get('/participants/get/:match_id', getParticipantsByMatch); // Teilnehmer einer Partie abrufen
 
 export default router;
