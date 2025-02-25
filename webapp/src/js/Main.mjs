@@ -1,4 +1,4 @@
-var L = require('leaflet');
+import L from 'leaflet';
 
 //Server beenden
 window.shutdownServer = function() {
@@ -44,15 +44,18 @@ document.getElementById('showMap').addEventListener('click', function() {
         .then(data => {
             data.forEach(markerData => {
                 var content = `
-                    <b>Name:</b> <br>${markerData.name}<br>
-                    <b>Zugang:</b> <br>${markerData.access}<br>
-                    <b>Art:</b> <br>${markerData.type}<br>
-                    <b>Geokoordinaten:</b> <br>${markerData.lat.toFixed(2)}, ${markerData.lng.toFixed(2)}<br>
-                    <b>Anzahl Spielfelder:</b> <br>${markerData.fields}<br>
-                    <b>Notiz:</b> <br>${markerData.notes}<br>
-                    <button onclick="startLocalGame(${markerData.id})">Spiel starten</button>
-                    <button onclick="deleteMarker(${markerData.id})">Marker löschen</button>
-                `;
+                <div class="markerContent">
+                    <label><b>Name:</b></label> <span>${markerData.name}</span><br>
+                    <label><b>Zugang:</b></label> <span>${markerData.access}</span><br>
+                    <label><b>Art:</b></label> <span>${markerData.type}</span><br>
+                    <label><b>Geokoordinaten:</b></label> <span>${markerData.lat.toFixed(2)}, ${markerData.lng.toFixed(2)}</span><br>
+                    <label><b>Anzahl Spielfelder:</b></label> <span>${markerData.fields}</span><br>
+                    <label><b>Notiz:</b></label> <span>${markerData.notes}</span><br>
+                    <label></label>
+                    <button id="startGameButton" onClick="startLocalGame(${markerData.id})">Partie starten</button>
+                    <button id="deleteMarkerButton" onclick="deleteMarker(${markerData.id})">Löschen</button>
+                </div>
+            `;
 
                 var marker = L.marker([markerData.lat, markerData.lng], { icon: newIcon }).addTo(map);
                 marker.bindPopup(content);
@@ -71,7 +74,7 @@ document.getElementById('showMap').addEventListener('click', function() {
                 </label><br>
                 <label>Zugang:
                     <select type="text" id="access"> 
-                        <option value="Oeffentlich">Öffentlich</option> 
+                        <option value="Öffentlich">Öffentlich</option> 
                         <option value="Privat">Privat</option>
                     </select> 
                 </label><br>
@@ -122,25 +125,28 @@ document.getElementById('showMap').addEventListener('click', function() {
         .then(response => response.json())
         .then(data => {
             var markerId = data.id;  // ID vom Server erhalten und in den Marker einfügen
-            alert(data.message);
+            //alert(data.message);
     
             var content = `
-                <b>Name:</b> <br>${name}<br>
-                <b>Zugang:</b> <br>${access}<br>
-                <b>Art:</b> <br>${type}<br>
-                <b>Geokoordinaten:</b> <br>${lat.toFixed(2)}, ${lng.toFixed(2)}<br>
-                <b>Anzahl Spielfelder:</b> <br>${fields}<br>
-                <b>Notiz:</b> <br>${notes}<br>
-                <button id="startGameBtn" onClick="startLocalGame(${markerId})">Spiel starten</button>
-                <button id="deleteMarkerBtn" onclick="deleteMarker(${markerId})">Marker löschen</button>
+                <div class="markerContent">
+                    <label><b>Name:</b></label> <span>${name}</span><br>
+                    <label><b>Zugang:</b></label> <span>${access}</span><br>
+                    <label><b>Art:</b></label> <span>${type}</span><br>
+                    <label><b>Geokoordinaten:</b></label> <span>${lat.toFixed(2)}, ${lng.toFixed(2)}</span><br>
+                    <label><b>Anzahl Spielfelder:</b></label> <span>${fields}</span><br>
+                    <label><b>Notiz:</b></label> <span>${notes}</span><br>
+                    <label></label>
+                    <button id="startGameButton" onClick="startLocalGame(${markerId})">Partie starten</button>
+                    <button id="deleteMarkerButton" onclick="deleteMarker(${markerId})">Löschen</button>
+                </div>
             `;
     
             if (!name) {
                 alert("Bitte geben Sie einen Namen ein.");
                 return;
             }
-            if (fields < 1 || fields > 100) {
-                alert("Die Anzahl der Spielfelder muss zwischen 1 und 100 liegen.");
+            if (fields < 1 || fields > 1000) {
+                alert("Die Anzahl der Spielfelder muss zwischen 1 und 1000 liegen.");
                 return;
             }
     
@@ -152,7 +158,7 @@ document.getElementById('showMap').addEventListener('click', function() {
             marker.markerId = markerId; // Eigene Marker-ID aus der Datenbank
     
             // Event-Listener für Start Game Button hinzufügen
-            document.getElementById('startGameBtn').addEventListener('click', function() {
+            document.getElementById('startGameButton').addEventListener('click', function() {
                 console.log("BUTTON");
                 startLocalGame(marker.markerId);  // startLocalGame mit markerId aufrufen
             });
@@ -221,8 +227,8 @@ async function loadPage(page) {
     const data = await response.json();
     
     if (data.message) {
-        document.getElementById('content').innerHTML = "Keine Partien gefunden.";
-        alert(data.message);
+        document.getElementById('content').innerHTML = `<div class="emptyTable">Keine Partien gefunden.</div>`;
+        //alert(data.message);
         return;
     }
 
@@ -249,7 +255,7 @@ async function loadPage(page) {
 
         // Tabelle mit den geladenen Locations rendern
         let tableHtml = `
-            <table>
+            <table class="finishedTable">
                 <tr>
                     <th>Team 1</th>
                     <th>Team 2</th>
@@ -279,10 +285,10 @@ async function loadPage(page) {
 
         // Pagination Controls
         const paginationControls = `
-            <button class="pagination" data-page="1" ${data.pagination.currentPage === 1 ? 'disabled' : ''}>First</button>
-            <button class="pagination" data-page="${data.pagination.currentPage - 1}" ${data.pagination.currentPage === 1 ? 'disabled' : ''}>Previous</button>
-            <button class="pagination" data-page="${data.pagination.currentPage + 1}" ${data.pagination.currentPage === data.pagination.totalPages ? 'disabled' : ''}>Next</button>
-            <button class="pagination" data-page="${data.pagination.totalPages}" ${data.pagination.currentPage === data.pagination.totalPages ? 'disabled' : ''}>Last</button>
+            <button class="pagination" data-page="1" ${data.pagination.currentPage === 1 ? 'disabled' : ''}>Erste Seite</button>
+            <button class="pagination" data-page="${data.pagination.currentPage - 1}" ${data.pagination.currentPage === 1 ? 'disabled' : ''}>Vorherige Seite</button>
+            <button class="pagination" data-page="${data.pagination.currentPage + 1}" ${data.pagination.currentPage === data.pagination.totalPages ? 'disabled' : ''}>Nächste Seite</button>
+            <button class="pagination" data-page="${data.pagination.totalPages}" ${data.pagination.currentPage === data.pagination.totalPages ? 'disabled' : ''}>Letzte Seite</button>
         `;
 
         // Hier den inneren Inhalt der Seite löschen, bevor neuen Content geladen wird
@@ -333,12 +339,12 @@ async function showMatchDetails(matchId) {
     const response = await fetch(`/apiScoreRoute/scores/get/${matchId}`);
     const matchData = await response.json();
 
-    let detailsHtml = `<h2>Match Details (ID: ${matchId})</h2>`;
+    let detailsHtml = `<h5>Punkte nach Runden</h5>`;
 
     // Hier werden die Punktedaten überprüft und angezeigt
     if (matchData && Array.isArray(matchData) && matchData.length > 0) {
         detailsHtml += `
-            <table>
+            <table class="finishedTable">
                 <tr>
                     <th>Team 1</th>
                     <th>Team 2</th>
@@ -358,16 +364,16 @@ async function showMatchDetails(matchId) {
 
         detailsHtml += '</table>';
     } else {
-        detailsHtml += '<p>Keine Punktedaten verfügbar.</p>';
+        detailsHtml += '<p>Keine Daten verfügbar.</p>';
     }
 
     // Button "Match löschen" hinzufügen
-    detailsHtml += `<br><button id="deleteFinishedMatchBtn">Match löschen</button>`;
+    detailsHtml += `<br><button id="deleteFinishedMatchButton">Match löschen</button>`;
 
     document.getElementById('matchDetails').innerHTML = detailsHtml;
 
     // Event-Listener für den Lösch-Button in der Detailanzeige
-    document.getElementById('deleteFinishedMatchBtn').addEventListener('click', function() {
+    document.getElementById('deleteFinishedMatchButton').addEventListener('click', function() {
         // Bestätigung abfragen
         if (confirm('Möchtest du dieses Match wirklich löschen?')) {
             deleteFinishedMatch(matchId);
@@ -392,13 +398,17 @@ document.getElementById('showGame').addEventListener('click', function () {
     document.getElementById('content').innerHTML =
         ` 
         <form id="gameForm">
-            <label>Team 1:
+            <div class="formField">
+                <label for="team1">Team 1</label>
                 <input type="text" id="team1" name="team1" required>
-            </label><br>
-            <label>Team 2:
+            </div> 
+            <div class="formField">
+                <label for="team2">Team 2</label>
                 <input type="text" id="team2" name="team2" required>
-            </label><br>
-            <input type="submit" value="Spiel starten">
+            </div>
+            <div class="formField">
+                <input type="submit" value="Spiel starten">
+            </div>
         </form>
         `;
     
@@ -439,19 +449,22 @@ document.getElementById('showGame').addEventListener('click', function () {
     
             // Formular für die Punkteingabe anzeigen
             const scoreFormHTML = `
-                <form id="scoreForm">
-                    <label>Punkte Team 1:
-                        <input type="number" id="point1" required>
-                    </label><br>
-                    <label>Punkte Team 2:
-                        <input type="number" id="point2" required>
-                    </label><br>
-                    <input type="submit" value="Punkte speichern">
-                </form>
-                <div id="scoreBoard"></div>
-                <button id="endGameBtn">Ende</button>
+                    <form id="scoreForm">
+                        <div class="formField">
+                            <label for="point1">Punkte Team ${window.currentTeam1}</label>
+                            <input type="number" id="point1" required>
+                        </div>
+                        <div class="formField">
+                            <label for="point2">Punkte Team ${window.currentTeam2}</label>
+                            <input type="number" id="point2" required>
+                        </div>
+                        <div class="formField">
+                            <input type="submit" value="Punkte speichern">
+                        </div>
+                    </form>
+                    <div id="scoreBoard"></div>
+                    <button id="endGameButton">Partie beenden</button>
             `;
-    
             // Füge das Punktestandformular in den DOM ein
             document.getElementById('content').innerHTML = scoreFormHTML;
     
@@ -475,8 +488,8 @@ document.getElementById('showGame').addEventListener('click', function () {
             showScores(window.currentMatchId);
     
             // EndGame-Button konfigurieren
-            const endGameBtn = document.getElementById('endGameBtn');
-            endGameBtn.addEventListener('click', function () {
+            const endGameButton = document.getElementById('endGameButton');
+            endGameButton.addEventListener('click', function () {
                 // Hole Teams und Punkte aus den globalen Variablen
                 
                 endGame(window.currentMatchId, window.currentTeam1, window.currentTeam2, 
@@ -527,12 +540,11 @@ function showScores(matchId) {
         .then(data => {
             const scoreBoard = document.getElementById('scoreBoard');
             let scoreTable = `
-                <h3>Scoreboard:</h3>
-                    <table>
+                    <table class="finishedTable">
                         <tr>
                             <th>Punkte ${window.currentTeam1}</th>
                             <th>Punkte ${window.currentTeam2}</th>
-                            <th>Summe</th>
+                            <th>Zwischenstand</th>
                         </tr>`;
             let total1 = 0;
             let total2 = 0;
@@ -544,7 +556,7 @@ function showScores(matchId) {
                     <tr>
                         <td>${score.point1}</td>
                         <td>${score.point2}</td>
-                        <td>${total1}/${total2}</td>
+                        <td>${total1} : ${total2}</td>
                     </tr>
                 `;
             });

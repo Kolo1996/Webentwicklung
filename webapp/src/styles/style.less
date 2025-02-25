@@ -1,9 +1,7 @@
 @import (inline) '../../../node_modules/leaflet/dist/leaflet.css';
 
-
+/* MAIN */
 body {
-    background-size: auto;
-    background-attachment: fixed;
     font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
     font-size: 2em;
     height: 100%;
@@ -16,6 +14,16 @@ body {
 header {
     height: 10%; /* Höhe der Navbar */
 }
+
+#content {
+    height: 90%; /* Restliche Höhe für den Inhalt */
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+}
+
 
 /* NAVIGATION */
 nav {
@@ -49,51 +57,286 @@ nav div a:hover {
     cursor: pointer; 
 }
 
+
+/* BUTTONS */
 button {
     background-color: red;
     text-decoration: none;
     text-align: center;
     font-size: 1.5em;
     color: white;
-    padding: 0.05em; /* Abstand um die Navigationselemente */
+    cursor: pointer;
+    //padding: 0.05em; /* Abstand um die Navigationselemente */
 }
 
-#content {
-    height: 90%; /* Restliche Höhe für den Inhalt */
+  
+/* NO TABLE */  
+.emptyTable {
+    display: flex;
+    justify-content: center; /* Zentriert horizontal */
+    align-items: center; /* Zentriert vertikal */
+    margin-top: 5rem;
+    font-size: 2em; /* Optional: Größe des Textes */
+    color: #333; /* Optional: Textfarbe */
+}
+  
+/* FINISHED TABLE */
+.finishedTable {
+    width: 100%;               /* Volle Breite nutzen */
+    border-collapse: collapse; /* Keine doppelten Rahmen */
+    margin: 1.25em 0;          /* 1.25em Abstand zur Umgebung */
+    font-size: 1rem;           /* Standard-Schriftgröße */
+    text-align: center;          /* Linksbündige Inhalte */
 }
 
-#map {
-    width: 100%;
-    height: 100%;
+.finishedTable th, 
+.finishedTable td {
+    padding: 0.5em 0.75em;       /* Innenabstand für bessere Lesbarkeit */
+    border-bottom: 0.05em solid #ddd; /* Dezente Unterteilung */
 }
 
+.finishedTable thead {
+    background-color: #009879; /* Grüne Kopfzeile */
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;         /* Leicht größere Schrift für die Überschrift */
+}
 
+.finishedTable tbody tr:nth-child(even) {
+    background-color: #f3f3f3; /* Alternierende Farben für bessere Lesbarkeit */
+}
+
+.finishedTable tbody tr:hover {
+    background-color: #ddd; /* Hover-Effekt */
+}
+
+/* PAGINATION */
+.pagination {
+    border-radius: 0.4em;
+    background-color: #009E73; // primäre Farbe
+    color: white;
+    padding: 0.1em;
+    font-size: 1rem;
+    margin-top: 0.1em;
+  
+    &:hover {
+      background-color: #007D56;
+      cursor: pointer;
+    }
+  
+    &:disabled {
+      background-color: gray;
+      cursor: not-allowed;
+    }
+}
+
+/* DETAILS */
+.showDetails {
+    background-color: rgb(0, 0, 255); // primäre Farbe
+    color: white;
+    padding: 0.1em;
+    font-size: 1.5rem;
+    margin-top: 0.1em;
+  
+    &:hover {
+      background-color: rgb(0, 0, 125);
+      cursor: pointer;
+    }
+  
+    &:disabled {
+      background-color: gray;
+      cursor: not-allowed;
+    }
+}
+
+#deleteFinishedMatchButton {
+    background-color: rgb(255, 0, 0); // primäre Farbe
+    color: white;
+    padding: 0.1em;
+    font-size: 1.5em;
+    margin-top: 0.1em;
+  
+    &:hover {
+      background-color: rgb(125, 0, 0);
+      cursor: pointer;
+    }
+  
+    &:disabled {
+      background-color: gray;
+      cursor: not-allowed;
+    }
+}
+
+/* GAME AND SCORE */
+/* Allgemeines Styling für Formulare */
+  .formField {
+    display: flex;
+    flex-direction: column; /* Label über Input */
+    gap: 0.2em; /* Abstand zwischen Label und Input */
+    margin-top: 0.2em;
+    margin-bottom: 0.2em; /* Abstand nach unten */
+    align-items: center; /* Linksbündige Ausrichtung der Elemente */
+}
+  
+  /* Styling für Labels */
+  .formField label {
+    font-size: 1rem;
+    color: #333;
+    font-weight: bold;
+    margin-bottom: 0.2em; /* Mehr Abstand unter den Labels */
+  }
+  
+  /* Styling für Input-Felder */
+  .formField input[type="text"],
+  .formField input[type="number"] {
+    padding: 0.5em; /* Mehr Innenabstand für bessere Benutzererfahrung */
+    font-size: 1rem;
+    width: 30%; /* Input-Felder nehmen die ganze Breite des Containers ein */
+    box-sizing: border-box; /* Verhindert, dass Padding und Border die Gesamtbreite beeinflussen */
+  }
+  
+  /* Styling für den Submit-Button */
+  .formField input[type="submit"] {
+    background-color: #4A90E2;
+    color: white;
+    cursor: pointer;
+    border: none;
+    padding: 0.5em; /* Größeren Abstand für den Button */
+    font-size: 1.1rem;
+    border-radius: 5px;
+    margin: 0 auto; /* Zentriert den Button */
+    display: block; /* Macht den Button block-level */
+    width: 30%; /* Setzt eine moderate Breite für den Button */
+  }
+  
+  /* Submit-Button Hover-Effekt */
+  .formField input[type="submit"]:hover {
+    background-color: #357ABD;
+  }
+  
+  /* Styling für den End-Game Button */
+  #endGameButton {
+    background-color: #E69F00; /* Rote Farbe für den End-Game Button */
+    color: white;
+    padding: 0.75em 1em; /* Größeres Padding für einen größeren Button */
+    font-size: 1.2rem;
+    cursor: pointer;
+    margin-top: 1em;
+    display: block; /* Macht den Button block-level */
+    width: 50%; /* Macht den End-Button etwas breiter */
+    margin-left: auto; /* Zentriert den Button */
+    margin-right: auto; /* Zentriert den Button */
+  }
+  
+  /* Hover-Effekt für den End-Game Button */
+  #endGameButton:hover {
+    background-color: #C88700;
+  }
+  
+  /* Styling für den Scoreboard Bereich */
+  #scoreBoard {
+    margin-top: 0.2em;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #333;
+    padding: 0.25em;
+    background-color: #f1f1f1;
+  }
+
+
+
+
+
+/* MAP POPUP */
 .popup-form {
     font-size: 1em; /* Einheitliche Schriftgröße */
-    line-height: 1.5; /* Zeilenhöhe für bessere Lesbarkeit */
+    line-height: 1.2em; /* Zeilenhöhe für bessere Lesbarkeit */
     width: auto;
 }
 
 .popup-form label {
     display: block; /* Block-Layout für Labels */
     width: 100%;
+    background-color: white;
+    padding: 0.02em;
 }
 
 .popup-form input,
 .popup-form select {
     width: 100%; /* Volle Breite für Eingabefelder und Dropdowns */
     box-sizing: border-box; /* Box-Modell anpassen */
+    background-color: white;
 }
 
 .popup-form button {
     display: block; /* Block-Layout für den Button */
     height: 2em;
-    background-color: #007bff; /* Hintergrundfarbe des Buttons */
+    background-color: rgb(0, 0, 255); /* Hintergrundfarbe des Buttons */
     color: white; /* Textfarbe des Buttons */
-    border: none; /* Kein Rahmen */
     cursor: pointer; /* Zeiger ändern bei Hover */
 }
 
 .popup-form button:hover {
-    background-color: #0056b3
+    background-color: rgb(0, 0, 125);
+}
+
+
+
+
+/* MARKER POPUP */
+.markerContent {
+    font-size: 1rem; /* Einheitliche Schriftgröße */
+    //line-height: 1em; /* Zeilenhöhe für bessere Lesbarkeit */
+    width: auto;
+}
+
+.markerContent label {
+    display: block; /* Block-Layout für Labels */
+    width: 100%;
+    background-color: white;
+    padding: 0.02em;
+}
+
+.markerContent span {
+    padding: 0;
+    width: auto;
+    margin-bottom: 0.05em;
+    box-sizing: border-box;   
+}
+
+#startGameButton {
+    background-color: rgb(0, 0, 255); // primäre Farbe
+    color: white;
+    padding: 0.1em;
+    font-size: 1.2rem;
+    margin-top: 0.1em;
+  
+    &:hover {
+      background-color: rgb(0, 0, 125);
+      cursor: pointer;
+    }
+  
+    &:disabled {
+      background-color: gray;
+      cursor: not-allowed;
+    }
+}
+
+#deleteMarkerButton {
+    
+    background-color: rgb(255, 0, 0); // primäre Farbe
+    color: white;
+    padding: 0.1em;
+    font-size: 1.2em;
+    margin-top: 0.1em;
+  
+    &:hover {
+      background-color: rgb(125, 0, 0);
+      cursor: pointer;
+    }
+  
+    &:disabled {
+      background-color: gray;
+      cursor: not-allowed;
+    }
 }
