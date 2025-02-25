@@ -210,71 +210,146 @@ document.getElementById('showMap').addEventListener('click', function() {
 });
 
 
-// Anzeige der Marker in Tabelle
+
+
 document.getElementById('showTable').addEventListener('click', function () {
     loadPage(1);  // Initiale Seite laden (Seite 1)
 });
 
-function loadPage(page) {
-    fetch(`/apiFinishedMatchRoute/finishedMatches/get?page=${page}&limit=20`)
-        .then(response => response.json())
-        .then(data => {
-            if (data && Array.isArray(data.matches)) {
-                let tableHtml = `
-                    <table>
-                        <tr><th>Match ID</th>
-                        <th>Team 1</th>
-                        <th>Team 2</th>
-                        <th>Point 1</th>
-                        <th>Point 2</th>
-                        <th>Timestamp</th>
-                        <th>Location</th></tr>
-                `;
+async function loadPage(page) {
+    if (page <= 0) page = 1;
+    const response = await fetch(`/apiFinishedMatchRoute/finishedMatches/get?page=${page}&limit=5`);
+    const data = await response.json();
+    
+    if (data.message) {
+        alert(data.message);
+        return;
+    }
 
-                data.matches.forEach(match => {
-                    let locationName = '';
-                    if (match.location_id !== null) {
-                        fetch(`/apiPlaceRoute/places/get/${match.location_id}`)
-                            .then(response => response.json())
-                            .then(placeData => {
-                                locationName = placeData.name;
-                            })
-                            .catch(err => console.error('Error fetching location:', err));
-                    }
+    if (data && Array.isArray(data.matches)) {
+        console.log("Page aufbauen mit:", data);
 
-                    tableHtml += `
-                        <tr>
-                            <td>${match.id}</td>
-                            <td>${match.team1}</td>
-                            <td>${match.team2}</td>
-                            <td>${match.point1}</td>
-                            <td>${match.point2}</td>
-                            <td>${match.end_time}</td>
-                            <td>${locationName || 'N/A'}</td>
-                        </tr>
-                    `;
-                });
-                tableHtml += '</table>';
-
-                // Pagination controls
-                const paginationControls = `
-                    <button onclick="loadPage(1)">First</button>
-                    <button onclick="loadPage(${data.pagination.currentPage - 1})">Previous</button>
-                    <button onclick="loadPage(${data.pagination.currentPage + 1})">Next</button>
-                    <button onclick="loadPage(${data.pagination.totalPages})">Last</button>
-                `;
-
-                document.getElementById('content').innerHTML = tableHtml + paginationControls;
-            } else {
-                console.error("Invalid response format or empty matches data");
-                document.getElementById('content').innerHTML = "Keine Partien gefunden.";
+        // Location-Anfragen erstellen und Reihenfolge beibehalten
+        const locationPromises = data.matches.map(async (match) => {
+            if (match.location_id !== null) {
+                try {
+                    const placeResponse = await fetch(`/apiPlaceRoute/places/getID/${match.location_id}`);
+                    const placeData = await placeResponse.json();
+                    return placeData[0]?.name || 'N/A';
+                } catch (err) {
+                    console.error('Error fetching location:', err);
+                    return 'N/A';
+                }
             }
-        })
-        .catch(error => {
-            console.error('Error fetching matches:', error);
-            document.getElementById('content').innerHTML = "Fehler beim Laden der Partien.";
+            return 'N/A';
         });
+
+        // Warten, bis alle Requests abgeschlossen sind
+        const locations = await Promise.all(locationPromises);
+
+        // Tabelle mit den geladenen Locations rendern
+        let tableHtml = `
+            <table>
+                <tr>
+                    <th>Match ID</th>
+                    <th>Team 1</th>
+                    <th>Team 2</th>
+                    <th>Point 1</th>
+                    <th>Point 2</th>
+                    <th>Timestamp</th>
+                    <th>Location</th>
+                    <th>Details</th>
+                </tr>
+        `;
+
+        data.matches.forEach((match, index) => {
+            tableHtml += `
+                <tr>
+                    <td>${match.id}</td>
+                    <td>${match.team1}</td>
+                    <td>${match.team2}</td>
+                    <td>${match.point1}</td>
+                    <td>${match.point2}</td>
+                    <td>${match.timestamp}</td>
+                    <td>${locations[index]}</td>
+                    <td><button class="showDetails" data-match-id="${match.id}">Details</button></td>
+                </tr>
+            `;
+        });
+
+        tableHtml += '</table>';
+
+        // Pagination Controls
+        const paginationControls = `
+            <button class="pagination" data-page="1" ${data.pagination.currentPage === 1 ? 'disabled' : ''}>First</button>
+            <button class="pagination" data-page="${data.pagination.currentPage - 1}" ${data.pagination.currentPage === 1 ? 'disabled' : ''}>Previous</button>
+            <button class="pagination" data-page="${data.pagination.currentPage + 1}" ${data.pagination.currentPage === data.pagination.totalPages ? 'disabled' : ''}>Next</button>
+            <button class="pagination" data-page="${data.pagination.totalPages}" ${data.pagination.currentPage === data.pagination.totalPages ? 'disabled' : ''}>Last</button>
+        `;
+
+        // Hier den inneren Inhalt der Seite löschen, bevor neuen Content geladen wird
+        document.getElementById('content').innerHTML = tableHtml + paginationControls + `<div id="matchDetails"></div>`;
+
+        // Event Delegation: Fange alle Klicks auf Pagination und Details-Buttons ab
+        document.getElementById('content').addEventListener('click', function(event) {
+            if (event.target && event.target.classList.contains('showDetails')) {
+                const matchId = event.target.getAttribute('data-match-id');
+                showMatchDetails(matchId);  // Aufruf der Funktion
+            }
+            if (event.target && event.target.classList.contains('pagination')) {
+                const page = parseInt(event.target.getAttribute('data-page'));  // Seitenzahl als Zahl extrahieren
+                if (page && page !== data.pagination.currentPage) {
+                    loadPage(page);  // Neue Seite laden
+                }
+            }
+        });
+    } else {
+        console.error("Invalid response format or empty matches data");
+        document.getElementById('content').innerHTML = "Keine Partien gefunden.";
+    }
 }
+
+async function showMatchDetails(matchId) {
+    // Lade Punktedaten für das ausgewählte Match
+    const response = await fetch(`/apiScoreRoute/scores/get/${matchId}`);
+    const matchData = await response.json();
+
+    let detailsHtml = `<h2>Match Details (ID: ${matchId})</h2>`;
+
+    // Hier werden die Punktedaten überprüft und angezeigt
+    if (matchData && Array.isArray(matchData) && matchData.length > 0) {
+        detailsHtml += `
+            <table>
+                <tr>
+                    <th>Point ID</th>
+                    <th>Point 1</th>
+                    <th>Point 2</th>
+                    <th>Timestamp</th>
+                </tr>
+        `;
+
+        matchData.forEach(score => {
+            detailsHtml += `
+                <tr>
+                    <td>${score.id}</td>
+                    <td>${score.point1}</td>
+                    <td>${score.point2}</td>
+                    <td>${score.timestamp}</td>
+                </tr>
+            `;
+        });
+
+        detailsHtml += '</table>';
+    } else {
+        detailsHtml += '<p>Keine Punktedaten verfügbar.</p>';
+    }
+
+    // Setze die detaillierte Anzeige im HTML
+    document.getElementById('matchDetails').innerHTML = detailsHtml;
+}
+
+
+
 
 
 
@@ -475,27 +550,16 @@ function endGame(matchId, team1, team2, point1, point2) {
 }
 */
 
-// Hilfsfunktion, um den aktuellen Zeitstempel zu erhalten
-function getCurrentTimestamp() {
-    const now = new Date();
-    const pad = num => num.toString().padStart(2, '0');
-    const year = now.getFullYear();
-    const month = pad(now.getMonth() + 1); // Monate beginnen bei 0
-    const day = pad(now.getDate());
-    const hours = pad(now.getHours());
-    const minutes = pad(now.getMinutes());
-    const seconds = pad(now.getSeconds());
-    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-}
-
 // Globale Variablen initialisieren
 window.currentMatchId = null;
 window.currentTeam1 = null;
 window.currentTeam2 = null;
 window.currentScore = { point1: 0, point2: 0 };
+window.totalScore = { point1: 0, point2: 0};
 
 document.getElementById('showGame').addEventListener('click', function () {
     window.currentScore = {point1: 0, point2: 0};
+    window.totalScore = {point1: 0, point2: 0};
     // Erstelle das Spielformular
     document.getElementById('content').innerHTML =
         ` 
@@ -568,11 +632,14 @@ document.getElementById('showGame').addEventListener('click', function () {
             scoreForm.addEventListener('submit', function (event) {
                 event.preventDefault();
                 
-                const point1 = document.getElementById('point1').value;
-                const point2 = document.getElementById('point2').value;
+                window.currentScore.point1 = document.getElementById('point1').value;
+                window.currentScore.point2 = document.getElementById('point2').value;
+                
+                window.totalScore.point1 += Number(window.currentScore.point1);
+                window.totalScore.point2 += Number(window.currentScore.point2);
                 
                 // Punkte speichern und in der globalen Variable aktualisieren
-                saveScore(window.currentMatchId, point1, point2);
+                saveScore(window.currentMatchId, window.currentScore.point1, window.currentScore.point2);
             });
     
             // Punktestand anzeigen
@@ -584,7 +651,7 @@ document.getElementById('showGame').addEventListener('click', function () {
                 // Hole Teams und Punkte aus den globalen Variablen
                 
                 endGame(window.currentMatchId, window.currentTeam1, window.currentTeam2, 
-                    window.currentScore.point1, window.currentScore.point2);
+                    window.totalScore.point1, window.totalScore.point2);
             });
         })
         .catch(error => {
@@ -615,8 +682,8 @@ function saveScore(matchId, point1, point2) {
             point1: Number(point1),
             point2: Number(point2)
         };
-        window.currentScore.point1 += Number(point1);
-        window.currentScore.point2 += Number(point2);
+        //window.currentScore.point1 += Number(point1);
+        //window.currentScore.point2 += Number(point2);
         showScores(matchId);  // Die Punktetafel erneut anzeigen
     })
     .catch(error => {
@@ -668,8 +735,8 @@ function endGame(id, team1, team2, point1, point2) {
             id: id, 
             team1: team1,
             team2: team2,
-            point1: point1, 
-            point2: point2,
+            point1: Number(point1), 
+            point2: Number(point2),
             location_id: location_id
         })
     })

@@ -44,7 +44,7 @@ server.post('/shutdown', (request, response) => {
 
 server.use(function (request, response) {
   response.status(404);
-  response.type('text').send('404 - Not found ()');
+  response.type('text').send('404 - Not found');
 });
 
 process.on('SIGINT', () => {

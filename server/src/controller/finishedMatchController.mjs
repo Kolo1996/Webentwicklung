@@ -28,10 +28,12 @@ export const createMatch = async (req, res) => {
 export const getMatches = async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 20;
-        const offset = (page - 1) * limit; 
+        const limit = parseInt(req.query.limit) || 5;
+        const offset = (page - 1) * limit;  // Berechnung des Offset
 
         const db = await dbPromise;
+        
+        // Lade nur die Matches, die der aktuellen Seite entsprechen
         const matches = await db.all(
             'SELECT * FROM petanque_games_finished LIMIT ? OFFSET ?',
             [limit, offset]
@@ -42,8 +44,22 @@ export const getMatches = async (req, res) => {
         const totalMatches = count.count;
         const totalPages = Math.ceil(totalMatches / limit);
 
+        // Wenn keine Matches für die angeforderte Seite vorhanden sind, prüfe, ob wir die maximale Seite erreicht haben
+        if (matches.length === 0 && page > totalPages) {
+            return res.json({
+                message: 'Diese Seite enthält keine Matches.',
+                matches: [],
+                pagination: {
+                    totalMatches,
+                    totalPages,
+                    currentPage: totalPages,  // Setze die Seite auf die letzte gültige Seite
+                    limit
+                }
+            });
+        }
+
         res.json({
-            matches: matches || [],  // Stelle sicher, dass immer ein leeres Array zurückgegeben wird, wenn keine Matches vorhanden sind
+            matches: matches || [],  // Rückgabe der geladenen Matches (oder ein leeres Array)
             pagination: {
                 totalMatches,
                 totalPages,
@@ -55,6 +71,8 @@ export const getMatches = async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 };
+
+
 
 // Partie löschen
 export const deleteMatch = async (req, res) => {
