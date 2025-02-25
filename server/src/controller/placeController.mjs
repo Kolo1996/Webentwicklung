@@ -42,6 +42,18 @@ export const updatePlace = async (req, res) => {
     }
 };
 
+// Pétanque-Platz anhand einer Id suchen
+export const getPlacesById = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const db = await dbPromise;
+        const places = await db.all('SELECT * FROM petanque_place WHERE id = ?', [id]);
+        res.json(places);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
 // Pétanque-Platz löschen
 export const deletePlace = async (req, res) => {
     try {
