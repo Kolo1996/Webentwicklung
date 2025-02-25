@@ -6,7 +6,7 @@ export const createMatch = async (req, res) => {
         const { team1, team2, location_id } = req.body;
         const db = await dbPromise;
         const result = await db.run(
-            'INSERT INTO petanque_games_running (team1, team 2, location_id) VALUES (?, ?, ?)',
+            'INSERT INTO petanque_games_running (team1, team2, location_id) VALUES (?, ?, ?)',
             [team1, team2, location_id]
         );
         res.json({ id: result.lastID, message: 'Partie erstellt' });
@@ -25,6 +25,7 @@ export const getMatches = async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 };
+
 
 // Partie löschen
 export const deleteMatch = async (req, res) => {
