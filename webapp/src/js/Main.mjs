@@ -211,7 +211,6 @@ document.getElementById('showMap').addEventListener('click', function() {
 
 
 
-
 document.getElementById('showTable').addEventListener('click', function () {
     loadPage(1);  // Initiale Seite laden (Seite 1)
 });
@@ -222,6 +221,7 @@ async function loadPage(page) {
     const data = await response.json();
     
     if (data.message) {
+        document.getElementById('content').innerHTML = "Keine Partien gefunden.";
         alert(data.message);
         return;
     }
@@ -251,11 +251,10 @@ async function loadPage(page) {
         let tableHtml = `
             <table>
                 <tr>
-                    <th>Match ID</th>
                     <th>Team 1</th>
                     <th>Team 2</th>
-                    <th>Point 1</th>
-                    <th>Point 2</th>
+                    <th>Punkte Team 1</th>
+                    <th>Punkte Team 2</th>
                     <th>Timestamp</th>
                     <th>Location</th>
                     <th>Details</th>
@@ -265,7 +264,6 @@ async function loadPage(page) {
         data.matches.forEach((match, index) => {
             tableHtml += `
                 <tr>
-                    <td>${match.id}</td>
                     <td>${match.team1}</td>
                     <td>${match.team2}</td>
                     <td>${match.point1}</td>
@@ -309,6 +307,27 @@ async function loadPage(page) {
     }
 }
 
+function deleteFinishedMatch(matchId) {
+    fetch(`/apiFinishedMatchRoute/finishedMatches/delete/${matchId}`, {
+        method: 'DELETE',
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert(data.message || 'Match wurde gelöscht');
+        // Nach der Löschung die aktuelle Seite neu laden.
+        // Falls du eine globale Variable für die aktuelle Seite hast, kannst du diese verwenden.
+        // Hier laden wir einfach Seite 1 neu:
+        loadPage(1);
+        // Oder alternativ:
+        //window.location.reload(); 
+    })
+    .catch(error => {
+        console.error('Fehler beim Löschen des Matches:', error);
+        alert('Fehler beim Löschen des Matches');
+    });
+}
+
+
 async function showMatchDetails(matchId) {
     // Lade Punktedaten für das ausgewählte Match
     const response = await fetch(`/apiScoreRoute/scores/get/${matchId}`);
@@ -321,9 +340,8 @@ async function showMatchDetails(matchId) {
         detailsHtml += `
             <table>
                 <tr>
-                    <th>Point ID</th>
-                    <th>Point 1</th>
-                    <th>Point 2</th>
+                    <th>Team 1</th>
+                    <th>Team 2</th>
                     <th>Timestamp</th>
                 </tr>
         `;
@@ -331,7 +349,6 @@ async function showMatchDetails(matchId) {
         matchData.forEach(score => {
             detailsHtml += `
                 <tr>
-                    <td>${score.id}</td>
                     <td>${score.point1}</td>
                     <td>${score.point2}</td>
                     <td>${score.timestamp}</td>
@@ -344,211 +361,22 @@ async function showMatchDetails(matchId) {
         detailsHtml += '<p>Keine Punktedaten verfügbar.</p>';
     }
 
-    // Setze die detaillierte Anzeige im HTML
+    // Button "Match löschen" hinzufügen
+    detailsHtml += `<br><button id="deleteFinishedMatchBtn">Match löschen</button>`;
+
     document.getElementById('matchDetails').innerHTML = detailsHtml;
-}
 
-
-
-
-
-
-
-/*
-document.getElementById('showGame').addEventListener('click', function () {
-    // Erstelle das Spielformular
-    document.getElementById('content').innerHTML =
-        ` 
-        <form id="gameForm">
-            <label>Team 1:
-                <input type="text" id="team1" name="team1" required>
-            </label><br>
-            <label>Team 2:
-                <input type="text" id="team2" name="team2" required>
-            </label><br>
-            <input type="submit" value="Spiel starten">
-        </form>
-        `;
-
-    const gameForm = document.getElementById('gameForm');
-    gameForm.addEventListener('submit', function (event) {
-        event.preventDefault();
-        
-        const team1 = document.getElementById('team1').value;
-        const team2 = document.getElementById('team2').value;
-        const location_id = window.location_id;
-        
-        if (!team1 || !team2) {
-            alert("Beide Teams müssen angegeben werden.");
-            return;
+    // Event-Listener für den Lösch-Button in der Detailanzeige
+    document.getElementById('deleteFinishedMatchBtn').addEventListener('click', function() {
+        // Bestätigung abfragen
+        if (confirm('Möchtest du dieses Match wirklich löschen?')) {
+            deleteFinishedMatch(matchId);
         }
-        
-        // Erstelle das Match auf dem Server
-        fetch('/apiRunningMatchRoute/runningMatches/post', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                team1: team1,
-                team2: team2,
-                location_id: location_id
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            console.log(data);
-            const matchId = data.id;
-            alert("Spiel gestartet!");
-
-            // Entferne das Formular zum Spiel erstellen
-            document.getElementById('gameForm').style.display = 'none';
-
-            // Formular für die Punkteingabe anzeigen
-            const scoreFormHTML = `
-                <form id="scoreForm">
-                    <label>Punkte Team 1:
-                        <input type="number" id="point1" required>
-                    </label><br>
-                    <label>Punkte Team 2:
-                        <input type="number" id="point2" required>
-                    </label><br>
-                    <input type="submit" value="Punkte speichern">
-                </form>
-                <div id="scoreBoard"></div>
-                <button id="endGameBtn">Ende</button>
-            `;
-
-            // Füge das Punktestandformular in den DOM ein
-            document.getElementById('content').innerHTML = scoreFormHTML;
-
-            // Event listener für das Punktespeicherformular
-            const scoreForm = document.getElementById('scoreForm');
-            scoreForm.addEventListener('submit', function (event) {
-                event.preventDefault();
-                
-                const point1 = document.getElementById('point1').value;
-                const point2 = document.getElementById('point2').value;
-                
-                // Punkte speichern
-                saveScore(matchId, point1, point2);
-            });
-
-            // Anzeigen der Punktetafel für das Spiel
-            showScores(matchId);
-////////////////////////////////////////////HIER WEITER/////////////////////////////////////////////////////
-            const endGameBtn = document.getElementById('endGameBtn');
-            endGameBtn.addEventListener('click', function () {
-                const matchId = data.id;
-                const team1 = document.getElementById('team1').value;
-                const team2 = document.getElementById('team2').value;
-                const point1 = document.getElementById('point1').value;
-                const point2 = document.getElementById('point2').value;
-                endGame(matchId, team1, team2, point1, point2);  // Endgame-Funktion aufrufen
-            });
-        })
-        .catch(error => {
-            console.error('Fehler beim Erstellen des Spiels:', error);
-        });
-    });
-});
-
-// Punktestände für ein Match anzeigen
-function showScores(matchId) {
-    fetch(`/apiScoreRoute/scores/get/${matchId}`)
-        .then(response => response.json())
-        .then(data => {
-            const scoreBoard = document.getElementById('scoreBoard');
-            let scoreTable = `<h3>Scoreboard:</h3><table><tr><th>Team 1</th><th>Team 2</th><th>Score</th></tr>`;
-            let total1 = 0;
-            let total2 = 0;
-            data.forEach(score => {
-                total1 += score.point1;
-                total2 += score.point2;
-
-                scoreTable += `
-                    <tr>
-                        <td>${score.point1}</td>
-                        <td>${score.point2}</td>
-                        <td>${total1}/${total2}</td>
-                    </tr>
-                `;
-            });
-
-            scoreTable += '</table>';
-            scoreBoard.innerHTML = scoreTable;
-        })
-        .catch(error => {
-            console.error('Fehler beim Abrufen der Punktestände:', error);
-        });
-}
-
-// Punktestand speichern
-function saveScore(matchId, point1, point2) {
-    fetch('/apiScoreRoute/scores/post', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            match_id: matchId,
-            point1: point1,
-            point2: point2
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        alert("Punkte gespeichert!");
-        showScores(matchId);  // Die Punktetafel erneut anzeigen
-    })
-    .catch(error => {
-        console.error('Fehler beim Speichern der Punkte:', error);
     });
 }
 
-function endGame(matchId, team1, team2, point1, point2) {
-    const location_id = window.location_id;
-    // Zuerst das abgeschlossene Spiel speichern
-    fetch('/apiFinishedMatchRoute/finishedMatches/post', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            matchId: matchId, 
-            team1: team1,
-            team2: team2,
-            point1: point1, 
-            point2: point2,
-            location_id: location_id
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        alert('Spiel beendet und gespeichert');
-        
-        window.location_id = null;
 
-        // Danach das laufende Spiel löschen
-        fetch(`/apiRunningMatchRoute/runningMatches/delete/${matchId}`, {
-            method: 'DELETE',
-        })
-        .then(response => response.json())
-        .then(() => {
-            alert('Laufendes Spiel gelöscht');
 
-            // Den Klick auf #showGame auslösen, um das Spielformular zurückzusetzen
-            document.getElementById('showGame').click();
-        })
-        .catch(error => {
-            console.error('Fehler beim Löschen des laufenden Spiels:', error);
-        });
-    })
-    .catch(error => {
-        console.error('Fehler beim Speichern des beendeten Spiels:', error);
-    });
-}
-*/
 
 // Globale Variablen initialisieren
 window.currentMatchId = null;
@@ -640,6 +468,7 @@ document.getElementById('showGame').addEventListener('click', function () {
                 
                 // Punkte speichern und in der globalen Variable aktualisieren
                 saveScore(window.currentMatchId, window.currentScore.point1, window.currentScore.point2);
+                scoreForm.reset();
             });
     
             // Punktestand anzeigen
@@ -697,7 +526,14 @@ function showScores(matchId) {
         .then(response => response.json())
         .then(data => {
             const scoreBoard = document.getElementById('scoreBoard');
-            let scoreTable = `<h3>Scoreboard:</h3><table><tr><th>Team 1</th><th>Team 2</th><th>Score</th></tr>`;
+            let scoreTable = `
+                <h3>Scoreboard:</h3>
+                    <table>
+                        <tr>
+                            <th>Punkte ${window.currentTeam1}</th>
+                            <th>Punkte ${window.currentTeam2}</th>
+                            <th>Summe</th>
+                        </tr>`;
             let total1 = 0;
             let total2 = 0;
             data.forEach(score => {
