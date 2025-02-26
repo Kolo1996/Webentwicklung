@@ -1,4 +1,27 @@
+
+/*import { 
+        initMap, 
+        createCustomIcon, 
+        loadMarkers, 
+        setupMapEventListeners, 
+        resizeMap, 
+        deleteMarker } 
+from './mapHandler.mjs'; */
+
 import L from 'leaflet';
+
+import {
+    initScoreLogic
+}
+from './scoreHandler.mjs';
+
+import {
+        deleteFinishedMatch,
+        showMatchDetails,
+        loadPage
+}
+from './matchHandler.mjs';
+
 
 //Server beenden
 window.shutdownServer = function() {
@@ -125,7 +148,6 @@ document.getElementById('showMap').addEventListener('click', function() {
         .then(response => response.json())
         .then(data => {
             var markerId = data.id;  // ID vom Server erhalten und in den Marker einfügen
-            //alert(data.message);
     
             var content = `
                 <div class="markerContent">
@@ -185,7 +207,6 @@ document.getElementById('showMap').addEventListener('click', function() {
         })
         .then(response => response.json())
         .then(data => {
-            alert(data.message);  // Nachricht vom Server anzeigen
             console.log('Marker gelöscht', data);
 
             // Entferne den Marker von der Karte
@@ -215,20 +236,35 @@ document.getElementById('showMap').addEventListener('click', function() {
     resizeMap();
 });
 
+/*document.getElementById('showMap').addEventListener('click', function () {
+    const map = initMap();
+    const newIcon = createCustomIcon();
+    
+    loadMarkers(map, newIcon);
+    setupMapEventListeners(map, newIcon);
+
+    // Marker löschen
+    window.deleteMarker = (id) => deleteMarker(id, map);
+   
+    window.addEventListener('resize', () => resizeMap(map));
+    resizeMap(map);
+});*/ 
 
 
 document.getElementById('showTable').addEventListener('click', function () {
     loadPage(1);  // Initiale Seite laden (Seite 1)
 });
 
-async function loadPage(page) {
+window.deleteFinishedMatch = deleteFinishedMatch;
+window.showMatchDetails = showMatchDetails;
+
+/*async function loadPage(page) {
     if (page <= 0) page = 1;
     const response = await fetch(`/apiFinishedMatchRoute/finishedMatches/get?page=${page}&limit=5`);
     const data = await response.json();
     
     if (data.message) {
         document.getElementById('content').innerHTML = `<div class="emptyTable">Keine Partien gefunden.</div>`;
-        //alert(data.message);
         return;
     }
 
@@ -319,7 +355,7 @@ function deleteFinishedMatch(matchId) {
     })
     .then(response => response.json())
     .then(data => {
-        alert(data.message || 'Match wurde gelöscht');
+        
         // Nach der Löschung die aktuelle Seite neu laden.
         // Falls du eine globale Variable für die aktuelle Seite hast, kannst du diese verwenden.
         // Hier laden wir einfach Seite 1 neu:
@@ -381,7 +417,7 @@ async function showMatchDetails(matchId) {
     });
 }
 
-
+*/
 
 
 // Globale Variablen initialisieren
@@ -391,6 +427,7 @@ window.currentTeam2 = null;
 window.currentScore = { point1: 0, point2: 0 };
 window.totalScore = { point1: 0, point2: 0};
 
+/*
 document.getElementById('showGame').addEventListener('click', function () {
     window.currentScore = {point1: 0, point2: 0};
     window.totalScore = {point1: 0, point2: 0};
@@ -442,7 +479,6 @@ document.getElementById('showGame').addEventListener('click', function () {
         .then(data => {
             // Speichere die Match-ID global
             window.currentMatchId = data.id;
-            alert("Spiel gestartet!");
     
             // Entferne das Formular zum Spiel erstellen
             document.getElementById('gameForm').style.display = 'none';
@@ -518,14 +554,11 @@ function saveScore(matchId, point1, point2) {
     })
     .then(response => response.json())
     .then(data => {
-        alert("Punkte gespeichert!");
         // Aktualisiere die globalen Punkte
         window.currentScore = {
             point1: Number(point1),
             point2: Number(point2)
         };
-        //window.currentScore.point1 += Number(point1);
-        //window.currentScore.point2 += Number(point2);
         showScores(matchId);  // Die Punktetafel erneut anzeigen
     })
     .catch(error => {
@@ -590,7 +623,6 @@ function endGame(id, team1, team2, point1, point2) {
     })
     .then(response => response.json())
     .then(data => {
-        alert('Spiel beendet und gespeichert');
         
         window.location_id = null;
     
@@ -599,9 +631,7 @@ function endGame(id, team1, team2, point1, point2) {
             method: 'DELETE',
         })
         .then(response => response.json())
-        .then(() => {
-            alert('Laufendes Spiel gelöscht');
-    
+        .then(() => {    
             // Zurücksetzen: Klick auf #showGame auslösen, um das Spielformular zurückzusetzen
             document.getElementById('showGame').click();
         })
@@ -612,4 +642,6 @@ function endGame(id, team1, team2, point1, point2) {
     .catch(error => {
         console.error('Fehler beim Speichern des beendeten Spiels:', error);
     });
-}
+} */
+
+    initScoreLogic();
