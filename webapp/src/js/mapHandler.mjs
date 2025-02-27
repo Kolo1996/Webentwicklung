@@ -1,13 +1,15 @@
 import L from 'leaflet';
 
+let globalMap;
+
 // Karte erstellen und auf Trier zentrieren
 export function initMap () {
   document.getElementById('content').innerHTML = '<div id="map"></div>';
-  const map = L.map('map').setView([49.749, 6.637], 13);
+  globalMap = L.map('map').setView([49.749, 6.637], 13);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  }).addTo(map);
-  return map;
+  }).addTo(globalMap);
+  return globalMap;
 }
 
 // Eigene Icons benutzen
@@ -160,21 +162,21 @@ export function deleteMarker (id, map) {
 }
 
 // Setup für Main
-export function setupEditButton() {
-  document.getElementById("editButton").addEventListener("click", function () {
-      editMarker();
+export function setupEditButton () {
+  document.getElementById('editButton').addEventListener('click', function () {
+    editMarker();
   });
 }
 
 // Setup für Main
-export function setupSaveEditedMarkerButton() {
-  document.getElementById("saveEditedMarker").addEventListener("click", function () {
-      saveEditedMarker();
+export function setupSaveEditedMarkerButton () {
+  document.getElementById('saveEditedMarker').addEventListener('click', function () {
+    saveEditedMarker();
   });
 }
 
 // Marker ändern
-export function editMarker(id, lat, lng) {
+export function editMarker (id, lat, lng) {
   const formHtml = `
         <div class="popup-form">
             <label>Name: <input type="text" id="edit-name" required/></label><br>
@@ -195,11 +197,11 @@ export function editMarker(id, lat, lng) {
             <button id="saveEditedMarkerButton" onclick="saveEditedMarker(${id}, ${lat}, ${lng})">Änderungen speichern</button> 
         </div> 
     `;
-  L.popup().setLatLng([lat, lng]).setContent(formHtml).openOn(map);
+  L.popup().setLatLng([lat, lng]).setContent(formHtml).openOn(globalMap);
 }
 
 // Änderungen speichern
-export function saveEditedMarker(id, lat, lng) {
+export function saveEditedMarker (id, lat, lng) {
   const name = document.getElementById('edit-name').value;
   const access = document.getElementById('edit-access').value;
   const type = document.getElementById('edit-type').value;
@@ -207,11 +209,11 @@ export function saveEditedMarker(id, lat, lng) {
   const notes = document.getElementById('edit-notes').value;
 
   if (!name) {
-    alert('Bitte geben Sie einen Namen ein.');
+    window.alert('Bitte geben Sie einen Namen ein.');
     return;
   }
   if (fields < 1 || fields > 1000) {
-    alert('Die Anzahl der Spielfelder muss zwischen 1 und 1000 liegen.');
+    window.alert('Die Anzahl der Spielfelder muss zwischen 1 und 1000 liegen.');
     return;
   }
 
@@ -224,7 +226,6 @@ export function saveEditedMarker(id, lat, lng) {
   })
     .then(response => response.json())
     .then(() => {
-      alert('Marker aktualisiert!');
       console.log(markerData);
       document.getElementById('showMap').click();
     })

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server/src/server.mjs 8080",
-    "debug": "npm run makedir && npm run html && npm run css && npm run js && npm run assets && npm run createDB",
+    "debug": "npm run lint && npm run makedir && npm run html && npm run css && npm run js && npm run assets && npm run createDB",
     "build": "npm run debug && npm run minify",
     "html": "cp webapp/src/*.html webapp/dist/",
     "css": "lessc webapp/src/styles/style.less webapp/dist/style.css",

@@ -122,15 +122,14 @@ export async function loadPage (page) {
     tableHtml += '</table>';
 
     // Pagination Controls
-// Pagination Controls
-const paginationControls = `
+    // Pagination Controls
+    const paginationControls = `
     <button class="pagination" data-page="1" ${data.pagination.currentPage === 1 ? 'disabled' : ''}>1</button>
     <button class="pagination" data-page="${data.pagination.currentPage - 1}" ${data.pagination.currentPage === 1 ? 'disabled' : ''}><</button>
     <button class="pagination" data-page="${data.pagination.currentPage + 1}" ${data.pagination.currentPage === data.pagination.totalPages ? 'disabled' : ''}>></button>
     <button class="pagination" data-page="${data.pagination.totalPages}" ${data.pagination.currentPage === data.pagination.totalPages ? 'disabled' : ''}>${data.pagination.totalPages}</button>
     <div class="pagination">Seite ${data.pagination.currentPage} von ${data.pagination.totalPages}</div>
 `;
-
 
     // Hier den inneren Inhalt der Seite löschen, bevor neuen Content geladen wird
     document.getElementById('content').innerHTML = tableHtml + paginationControls + '<div id="matchDetails"></div>';

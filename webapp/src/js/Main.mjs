@@ -7,6 +7,8 @@ import {
   deleteMarker,
   editMarker,
   saveEditedMarker,
+  setupEditButton,
+  setupSaveEditedMarkerButton,
   startLocalGame
 } from './mapHandler.mjs';
 
@@ -34,25 +36,25 @@ document.getElementById('showMap').addEventListener('click', function () {
   window.map = initMap();
   window.newIcon = createCustomIcon();
 
-  loadMarkers(map, newIcon);
-  setupMapEventListeners(map, newIcon);
-  resizeMap(map);
+  loadMarkers(window.map, window.newIcon);
+  setupMapEventListeners(window.map, window.newIcon);
+  resizeMap(window.map);
 
   window.startLocalGame = startLocalGame;
 
   window.editMarker = editMarker;
-  document.addEventListener("DOMContentLoaded", function () {
+  document.addEventListener('DOMContentLoaded', function () {
     setupEditButton();
   });
 
   window.saveEditedMarker = saveEditedMarker;
-  document.addEventListener("DOMContentLoaded", function () {
+  document.addEventListener('DOMContentLoaded', function () {
     setupSaveEditedMarkerButton();
   });
 
-  window.deleteMarker = (id) => deleteMarker(id, map);
+  window.deleteMarker = (id) => deleteMarker(id, window.map);
 
-  window.addEventListener('resize', () => resizeMap(map));
+  window.addEventListener('resize', () => resizeMap(window.map));
 });
 
 // Beendete Partien anzeigen
