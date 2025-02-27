@@ -13,10 +13,10 @@ const dbPath = './server/src/database.sqlite';
 
 //Check ob Datenbank existiert, sonst erstelle Datenbank
 if(!fs.existsSync(dbPath)) {
-  console.log('Datenbank nicht gefunden erstelle neue SQLite-Datei');
+  console.log('Datenbank nicht gefunden, erstelle neue SQLite-Datei.');
   initDatabase();
 } else {
-  console.log('Datenbank vorhanden');
+  console.log('Datenbank vorhanden.');
 }
 
 server.use(express.json());
@@ -29,19 +29,25 @@ server.use('/apiPlaceRoute', placeRoute);
 server.use('/apiScoreRoute', scoreRoute);
 
 
-server.post('/shutdown', (request, response) => {
-  response.send('Server wird beendet!');
-  process.exit();
+server.get('/shutdown', (request, response) => {
+  response.send('Server wird heruntergefahren.');
+  setTimeout(() => {
+    console.log('Datenbank wird geschlossen.');
+    closeDatabase();
+    console.log('Server wird gestoppt.');
+    process.exit(0);
+  }, 100);
 });
+
 
 server.use(function (request, response) {
   response.status(404);
-  response.type('text').send('404 - Not found');
+  response.type('text').send('404 - nicht gefunden');
 });
 
 process.on('SIGINT', () => {
   server.close(() => {
-    console.log('Server wird heruntergefahren');
+    console.log('Server wird heruntergefahren.');
     closeDatabase();
   });
 });

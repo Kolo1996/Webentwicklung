@@ -26,14 +26,14 @@ function checkTablesExist(callback) {
 if (dbExists) {
   checkTablesExist((tablesExist) => {
     if (!tablesExist) {
-      console.log('Datenbank-Datei existiert, aber keine Tabellen gefunden. Erstelle Tabellen...');
+      console.log('Datenbank existiert, aber keine Tabellen gefunden. Erstelle Tabellen.');
       initDatabase();
     } else {
       console.log('Datenbank und Tabellen bereits vorhanden.');
     }
   });
 } else {
-  console.log('Datenbank nicht gefunden, erstelle neue SQLite-Datei und Tabellen...');
+  console.log('Datenbank nicht gefunden, erstelle neue SQLite-Datei und Tabellen.');
   initDatabase();
 }
 
@@ -79,8 +79,8 @@ db.serialize(() => {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       team1 TEXT NOT NULL,
       team2 TEXT NOT NULL,
-      location_id INTEGER NULL,  -- Optionaler Pétanque-Platz
-      FOREIGN KEY (location_id) REFERENCES petanque_place(id)
+      locationId INTEGER NULL,  -- Optionaler Pétanque-Platz
+      FOREIGN KEY (locationId) REFERENCES petanque_place(id)
   );
       )`,
       (err) => {
@@ -100,9 +100,9 @@ db.serialize(() => {
       team2 TEXT NOT NULL,
       point1 INTEGER NOT NULL,
       point2 INTEGER NOT NULL,
-      location_id INTEGER NULL,  -- Optionaler Pétanque-Platz
+      locationId INTEGER NULL,  -- Optionaler Pétanque-Platz
       timestamp TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),  -- Wann die Punkte aktualisiert wurden
-      FOREIGN KEY (location_id) REFERENCES petanque_place(id)
+      FOREIGN KEY (locationId) REFERENCES petanque_place(id)
   );
       )`,
       (err) => {
@@ -119,11 +119,11 @@ db.serialize(() => {
     db.run(
       `CREATE TABLE IF NOT EXISTS petanque_games_scores(
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      match_id INTEGER NOT NULL,  -- Referenz auf die Partie
+      matchId INTEGER NOT NULL,  -- Referenz auf die Partie
       point1 INTEGER NOT NULL, -- Punktestand Team1
       point2 INTEGER NOT NULL,  -- Punktestand Team2
       timestamp TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),  -- Wann die Punkte aktualisiert wurden
-      FOREIGN KEY (match_id) REFERENCES petanque_games_running(id)
+      FOREIGN KEY (matchId) REFERENCES petanque_games_running(id)
   );
       )`,
       (err) => {
