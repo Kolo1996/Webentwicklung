@@ -1,7 +1,10 @@
 import sqlite3 from 'sqlite3';
+import fs from 'fs';
 
-// Datenbankpfad setzen
 const dbPath = './server/src/database.sqlite';
+
+// Prüfen, ob die Datenbankdatei existiert
+const dbExists = fs.existsSync(dbPath);
 
 // Datenbank erstellen/öffnen
 const db = new sqlite3.Database(dbPath, (err) => {
@@ -12,7 +15,27 @@ const db = new sqlite3.Database(dbPath, (err) => {
   }
 });
 
-initDatabase();
+// Prüfen, ob die Tabellen existieren
+function checkTablesExist(callback) {
+  db.get("SELECT name FROM sqlite_master WHERE type='table' AND name='petanque_place'", (err, row) => {
+    callback(!!row); // Falls die Tabelle existiert, wird row nicht null sein
+  });
+}
+
+// Falls die Datei existiert, aber die Tabellen fehlen, erstelle sie
+if (dbExists) {
+  checkTablesExist((tablesExist) => {
+    if (!tablesExist) {
+      console.log('Datenbank-Datei existiert, aber keine Tabellen gefunden. Erstelle Tabellen...');
+      initDatabase();
+    } else {
+      console.log('Datenbank und Tabellen bereits vorhanden.');
+    }
+  });
+} else {
+  console.log('Datenbank nicht gefunden, erstelle neue SQLite-Datei und Tabellen...');
+  initDatabase();
+}
 
 export function closeDatabase() {
   db.close((err) => {
@@ -57,7 +80,7 @@ db.serialize(() => {
       team1 TEXT NOT NULL,
       team2 TEXT NOT NULL,
       location_id INTEGER NULL,  -- Optionaler Pétanque-Platz
-      FOREIGN KEY (location_id) REFERENCES locations(id)
+      FOREIGN KEY (location_id) REFERENCES petanque_place(id)
   );
       )`,
       (err) => {
@@ -79,7 +102,7 @@ db.serialize(() => {
       point2 INTEGER NOT NULL,
       location_id INTEGER NULL,  -- Optionaler Pétanque-Platz
       timestamp TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),  -- Wann die Punkte aktualisiert wurden
-      FOREIGN KEY (location_id) REFERENCES locations(id)
+      FOREIGN KEY (location_id) REFERENCES petanque_place(id)
   );
       )`,
       (err) => {
@@ -100,7 +123,7 @@ db.serialize(() => {
       point1 INTEGER NOT NULL, -- Punktestand Team1
       point2 INTEGER NOT NULL,  -- Punktestand Team2
       timestamp TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),  -- Wann die Punkte aktualisiert wurden
-      FOREIGN KEY (match_id) REFERENCES matches(id)
+      FOREIGN KEY (match_id) REFERENCES petanque_games_running(id)
   );
       )`,
       (err) => {

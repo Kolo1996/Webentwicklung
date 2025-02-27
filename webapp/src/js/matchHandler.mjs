@@ -50,7 +50,7 @@ export async function showMatchDetails(matchId) {
         }
 
         // Button "Match löschen" hinzufügen
-        detailsHtml += `<br><button id="deleteFinishedMatchButton">Match löschen</button>`;
+        detailsHtml += `<br><button id="deleteFinishedMatchButton">Partie löschen</button>`;
 
         document.getElementById('matchDetails').innerHTML = detailsHtml;
 
