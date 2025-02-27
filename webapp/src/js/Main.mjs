@@ -1,14 +1,15 @@
 
-/*import { 
+import { 
         initMap, 
         createCustomIcon, 
         loadMarkers, 
         setupMapEventListeners, 
         resizeMap, 
-        deleteMarker } 
-from './mapHandler.mjs'; */
+        deleteMarker, 
+        startLocalGame} 
+from './mapHandler.mjs';
 
-import L from 'leaflet';
+//import L from 'leaflet';
 
 import {
     initScoreLogic
@@ -39,7 +40,7 @@ window.shutdownServer = function() {
 }
 
 //HTML-MAP
-document.getElementById('showMap').addEventListener('click', function() {
+/*document.getElementById('showMap').addEventListener('click', function() {
     console.log(window.location.pathname);
     document.getElementById('content').innerHTML = '<div id="map"></div>';
 
@@ -234,21 +235,21 @@ document.getElementById('showMap').addEventListener('click', function() {
 
     window.addEventListener('resize', resizeMap);
     resizeMap();
-});
+}); */
 
-/*document.getElementById('showMap').addEventListener('click', function () {
+document.getElementById('showMap').addEventListener('click', function () {
     const map = initMap();
     const newIcon = createCustomIcon();
     
     loadMarkers(map, newIcon);
     setupMapEventListeners(map, newIcon);
-
-    // Marker löschen
-    window.deleteMarker = (id) => deleteMarker(id, map);
-   
-    window.addEventListener('resize', () => resizeMap(map));
     resizeMap(map);
-});*/ 
+    
+    window.addEventListener('resize', () => resizeMap(map));
+    
+    window.deleteMarker = (id) => deleteMarker(id, map);
+    window.startLocalGame = startLocalGame;
+});
 
 
 document.getElementById('showTable').addEventListener('click', function () {

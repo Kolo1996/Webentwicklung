@@ -1,8 +1,7 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
-import { dbPromise } from './db.mjs';
-import { initDatabase } from './initDB.mjs'
+import { initDatabase, closeDatabase } from './initDB.mjs'
 import placeRoute from './routes/placeRoute.mjs';
 import runningMatchRoute from './routes/runningMatchRoute.mjs';
 import finishedMatchRoute from './routes/finishedMatchRoute.mjs';
@@ -29,13 +28,6 @@ server.use('/apiFinishedMatchRoute', finishedMatchRoute);
 server.use('/apiPlaceRoute', placeRoute);
 server.use('/apiScoreRoute', scoreRoute);
 
-server.get('/123', (request, response) => {
-  response.send('Hello, World!');
-});
-
-server.get('/abc', (request, response) => {
-  response.send('Bye, World!');
-});
 
 server.post('/shutdown', (request, response) => {
   response.send('Server wird beendet!');
@@ -56,40 +48,3 @@ process.on('SIGINT', () => {
 
 server.listen(PORT);
 console.log('Listening on Port ' + PORT);
-
-
-
-// Funktion zur Datenbank-Initialisierung, falls im build process Tabellen nicht erstellt wurden
-/*function initDatabase() {
-  const tempDb = new sqlite3.Database(dbPath, (err) => {
-    if (err) {
-      console.error('Fehler beim Erstellen der Datenbank:', err.message);
-    } else {
-      console.log('Neue SQLite-Datenbank erstellt.');
-    }
-  });
-
-  // Tabelle erstellen, falls nicht vorhanden
-  tempDb.serialize(() => {
-    
-    //erstelle erste Tabelle
-    tempDb.run(
-      `CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        email TEXT UNIQUE NOT NULL
-      )`,
-      (err) => {
-        if (err) {
-          console.error('Fehler beim Erstellen der Tabelle:', err.message);
-        } else {
-          console.log('Tabelle "users" erfolgreich erstellt.');
-        }
-      }
-    );
-
-    //erstelle zweite Tabelle
-  });
-
-  tempDb.close();
-}*/
