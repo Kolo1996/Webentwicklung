@@ -1,17 +1,18 @@
 import L from 'leaflet';
 
+
+// Karte erstellen und auf Trier zentrieren
 export function initMap() {
     console.log(window.location.pathname);
     document.getElementById('content').innerHTML = '<div id="map"></div>';
-
     const map = L.map('map').setView([49.749, 6.637], 13);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
-
     return map;
 }
 
+// Möglichkeit, eigene Icons zu benutzen
 export function createCustomIcon() {
     return new (L.Icon.extend({
         options: {
@@ -25,6 +26,7 @@ export function createCustomIcon() {
     }))({ iconUrl: 'http://localhost:8080/assets/marker-icon.png' });
 }
 
+// Marker aus Datenbank auslesen und in Popup schreiben
 export function loadMarkers(map, newIcon) {
     fetch('/apiPlaceRoute/places/get')
         .then(response => response.json())
@@ -38,11 +40,10 @@ export function loadMarkers(map, newIcon) {
                     <label><b>Geokoordinaten:</b></label> <span>${markerData.lat.toFixed(2)}, ${markerData.lng.toFixed(2)}</span><br>
                     <label><b>Anzahl Spielfelder:</b></label> <span>${markerData.fields}</span><br>
                     <label><b>Notiz:</b></label> <span>${markerData.notes}</span><br>
-                    <button onclick="startLocalGame(${markerData.id})">Partie starten</button>
-                    <button onclick="deleteMarker(${markerData.id})">Löschen</button>
+                    <button id="startGameButton" onclick="startLocalGame(${markerData.id})">Partie starten</button>
+                    <button id="deleteMarkerButton" onclick="deleteMarker(${markerData.id})">Löschen</button>
                 </div>
             `;
-
                 const marker = L.marker([markerData.lat, markerData.lng], { icon: newIcon }).addTo(map);
                 marker.bindPopup(content);
             });
@@ -50,6 +51,7 @@ export function loadMarkers(map, newIcon) {
         .catch(error => console.error('Fehler beim Abrufen der Marker:', error));
 }
 
+// Marker durch Click auf Map erstellen
 export function onMapClick(e, map, newIcon) {
     const formHtml = `
         <div class="popup-form">
@@ -71,10 +73,7 @@ export function onMapClick(e, map, newIcon) {
             <button id="saveMarkerButton">Marker speichern</button> 
         </div> 
     `;
-    
     L.popup().setLatLng(e.latlng).setContent(formHtml).openOn(map);
-
-    // Event Listener für den Speichern-Button setzen
     setTimeout(() => {
         document.getElementById('saveMarkerButton').addEventListener('click', () => {
             saveMarker(e.latlng.lat, e.latlng.lng, map, newIcon);
@@ -82,6 +81,7 @@ export function onMapClick(e, map, newIcon) {
     }, 100);
 }
 
+// Marker in Datenbank speichern
 export function saveMarker(lat, lng, map, newIcon) {
     const name = document.getElementById('name').value;
     const access = document.getElementById('access').value;
@@ -100,7 +100,6 @@ export function saveMarker(lat, lng, map, newIcon) {
 
     const markerData = { name, access, type, fields, lat, lng, notes };
 
-    // Marker in die Datenbank speichern
     fetch('/apiPlaceRoute/places/post', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -118,8 +117,8 @@ export function saveMarker(lat, lng, map, newIcon) {
                 <label><b>Geokoordinaten:</b></label> <span>${lat.toFixed(2)}, ${lng.toFixed(2)}</span><br>
                 <label><b>Anzahl Spielfelder:</b></label> <span>${fields}</span><br>
                 <label><b>Notiz:</b></label> <span>${notes}</span><br>
-                <button onclick="startLocalGame(${markerId})">Partie starten</button>
-                <button onclick="deleteMarker(${markerId})">Löschen</button>
+                <button id="startGameButton" onclick="startLocalGame(${markerId})">Partie starten</button>
+                <button id="deleteMarkerButton" onclick="deleteMarker(${markerId})">Löschen</button>
             </div>
         `;
 
@@ -129,10 +128,12 @@ export function saveMarker(lat, lng, map, newIcon) {
     .catch(error => console.error('Fehler beim Speichern des Markers:', error));
 }
 
+// Click-Funktion zur Map hinzufügen
 export function setupMapEventListeners(map, newIcon) {
     map.on('click', (e) => onMapClick(e, map, newIcon));
 }
 
+// Map an neue Fenstergröße anpassen
 export function resizeMap(map) {
     const mapDiv = document.getElementById('map');
     mapDiv.style.width = window.innerWidth + 'px';
@@ -140,6 +141,7 @@ export function resizeMap(map) {
     map.invalidateSize();
 }
 
+// Marker von Map und Datenbank löschen
 export function deleteMarker(id, map) {
     fetch(`/apiPlaceRoute/places/delete/${id}`, { method: 'DELETE' })
         .then(response => response.json())
@@ -157,6 +159,7 @@ export function deleteMarker(id, map) {
         .catch(error => console.error('Fehler beim Löschen des Markers:', error));
 }
 
+// Partie mit Referenz auf den genutzen Platz starten
 export function startLocalGame(id) {
     window.location_id = id;
     console.log("START WITH ID", window.location_id);

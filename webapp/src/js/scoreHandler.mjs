@@ -99,6 +99,7 @@ export function initScoreLogic() {
     });
 }
 
+// Speichere eine Runde
 export function saveScore(matchId, point1, point2) {
     fetch('/apiScoreRoute/scores/post', {
         method: 'POST',
@@ -124,6 +125,7 @@ export function saveScore(matchId, point1, point2) {
     });
 }
 
+// Zeige Punktestand der momentanen Partie an
 export function showScores(matchId) {
     fetch(`/apiScoreRoute/scores/get/${matchId}`)
         .then(response => response.json())
@@ -158,6 +160,8 @@ export function showScores(matchId) {
         });
 }
 
+
+// Beende die Partie
 export function endGame(id, team1, team2, point1, point2) {
     const location_id = window.location_id;
     console.log(id, team1, team2, point1, point2, location_id);
